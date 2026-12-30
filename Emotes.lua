@@ -5708,7 +5708,7 @@ local function ensureSettingsInputBlocker()
     blocker.BackgroundColor3 = Color3.new(0, 0, 0)
     blocker.BackgroundTransparency = 1
     blocker.BorderSizePixel = 0
-    blocker.Active = true
+    blocker.Active = false
     blocker.ZIndex = 1
     blocker.Visible = false
     blocker.Parent = blockerGui
@@ -5718,6 +5718,14 @@ end
 local function syncSettingsModalBlocker(main)
     ensureSettingsInputBlocker()
     local blockerGui = settingsInputBlocker.Parent
+    -- No full-screen input blocker: it sinks touch/camera input on mobile
+    -- and can end up covering the settings panel itself. The panel sinks
+    -- taps that land on it, and the emote wheel handlers ignore input
+    -- while the settings are open.
+    settingsInputBlocker.Active = false
+    settingsInputBlocker.Visible = false
+    blockerGui.Enabled = false
+    if main then main.Active = true end
     if main and main.Visible then
         if not settingsBlockerActive then
             settingsBlockerActive = true
@@ -5779,11 +5787,7 @@ local function syncSettingsModalBlocker(main)
                 end))
             end
         end
-        blockerGui.Enabled = true
-        settingsInputBlocker.Visible = true
     else
-        settingsInputBlocker.Visible = false
-        blockerGui.Enabled = false
         blockerGui.DisplayOrder = 0
         if settingsBlockerActive then
             settingsBlockerActive = false
@@ -10515,6 +10519,8 @@ function updateScriptPriorityOverlay()
             
             blocker.InputBegan:Connect(function(input)
                 if State.hudEditorActive then return end
+                local settingsMain = type(getSettingsMainFrame) == "function" and getSettingsMainFrame() or nil
+                if settingsMain and settingsMain.Visible then return end
                 if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
                 
                 local okWheel, emotesWheel = pcall(function()
@@ -13205,7 +13211,9 @@ function connectEvents()
     table.insert(State.guiConnections, UserInputService.InputBegan:Connect(function(input, gameProcessed)
         if State.hudEditorActive then return end
         if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-        
+        local settingsMain = type(getSettingsMainFrame) == "function" and getSettingsMainFrame() or nil
+        if settingsMain and settingsMain.Visible then return end
+
         local exists, emotesWheel = checkEmotesMenuExists()
         local isRecentlyVisible = (tick() - State.lastWheelVisibleTime < 0.15)
         if not (exists and (emotesWheel.Visible or isRecentlyVisible)) then return end
