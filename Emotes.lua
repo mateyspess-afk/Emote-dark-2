@@ -7992,7 +7992,7 @@ function SaveThemesImplementation(themes)
     toSave.Order = themes.Order or {}
     
     for name, data in pairs(themes) do
-        if name ~= "Default" and name ~= "Order" and name ~= "Selected" then
+        if name ~= "Default" and name ~= "Order" and name ~= "Selected" and name ~= "Midnight Gold 2027" then
             toSave.Themes[name] = data
         end
     end
@@ -8070,6 +8070,9 @@ function LoadThemes()
             local orderTable = decoded.Order or {}
             
             for name, data in pairs(themesTable) do
+                if name == "Midnight Gold 2027" then
+                    -- Renamed to Ano Novo 2027; skip the saved old entry.
+                else
                 if not data.Icons then data.Icons = DeepCopy(defaultTheme.Icons) end
                 if not data.Wheel then data.Wheel = DeepCopy(defaultTheme.Wheel) end
                 loaded[name] = data
@@ -8079,15 +8082,16 @@ function LoadThemes()
                     data.IconColors.Left = {0, 0, 0}
                     data.IconColors.Right = {0, 0, 0}
                 end
-                if not decoded.Order and name ~= "Default" and name ~= "Halloween" and name ~= "Ano Novo 2027" and name ~= "Midnight Gold 2027" and not table.find(loaded.Order, name) then
+                if not decoded.Order and name ~= "Default" and name ~= "Halloween" and name ~= "Ano Novo 2027" and not table.find(loaded.Order, name) then
                     table.insert(loaded.Order, name)
+                end
                 end
             end
             
             if decoded.Order then
                 loaded.Order = {"Default", "Halloween", "Ano Novo 2027"}
                 for _, name in ipairs(decoded.Order) do
-                    if name ~= "Default" and name ~= "Halloween" and name ~= "Ano Novo 2027" and name ~= "Midnight Gold 2027" and loaded[name] and not table.find(loaded.Order, name) then
+                    if name ~= "Default" and name ~= "Halloween" and name ~= "Ano Novo 2027" and loaded[name] and not table.find(loaded.Order, name) then
                         table.insert(loaded.Order, name)
                     end
                 end
@@ -8308,7 +8312,7 @@ function GetNames()
         end
     end
     for name, _ in pairs(themes) do
-        if name ~= "Order" and name ~= "Selected" and not table.find(n, name) then
+        if name ~= "Order" and name ~= "Selected" and name ~= "Midnight Gold 2027" and not table.find(n, name) then
             table.insert(n, name)
         end
     end
