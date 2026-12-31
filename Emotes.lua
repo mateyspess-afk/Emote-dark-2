@@ -1338,13 +1338,13 @@ function emotesDarkGetStartupThemePalette()
             end
         end
     end)
-    if configThemePresetVersion < 3 then
-        -- Midnight Gold 2027 test: activate the new theme once so it can be
+    if configThemePresetVersion < 4 then
+        -- Ano Novo 2027 test: activate the new theme once so it can be
         -- seen right away; switching themes afterwards is respected.
-        selectedTheme = "Midnight Gold 2027"
+        selectedTheme = "Ano Novo 2027"
     end
     local background, accent, text, surface, input, dimText
-    if selectedTheme == "Default" or (selectedTheme ~= "Halloween" and selectedTheme ~= "Midnight Gold 2027" and (type(savedThemeData) ~= "table" or type(savedThemeData.Background) ~= "table")) then
+    if selectedTheme == "Default" or (selectedTheme ~= "Halloween" and selectedTheme ~= "Ano Novo 2027" and (type(savedThemeData) ~= "table" or type(savedThemeData.Background) ~= "table")) then
         selectedTheme = "Default"
         background = Color3.fromRGB(28, 30, 32)
         accent = Color3.fromRGB(0, 255, 150)
@@ -1359,7 +1359,7 @@ function emotesDarkGetStartupThemePalette()
         surface = Color3.fromRGB(42, 26, 58)
         input = Color3.fromRGB(30, 18, 43)
         dimText = Color3.fromRGB(205, 182, 220)
-    elseif selectedTheme == "Midnight Gold 2027" then
+    elseif selectedTheme == "Ano Novo 2027" then
         background = Color3.fromRGB(6, 10, 24)
         accent = Color3.fromRGB(255, 193, 64)
         text = Color3.fromRGB(255, 244, 214)
@@ -1402,7 +1402,7 @@ function emotesDarkGetStartupModalPalette()
         palette.input = Color3.fromRGB(28, 16, 43)
         palette.dimText = Color3.fromRGB(198, 151, 242)
         palette.scrim = Color3.fromRGB(10, 5, 18)
-    elseif palette.name == "Midnight Gold 2027" then
+    elseif palette.name == "Ano Novo 2027" then
         palette.background = Color3.fromRGB(6, 10, 24)
         palette.accent = Color3.fromRGB(255, 193, 64)
         palette.text = Color3.fromRGB(255, 244, 214)
@@ -1489,7 +1489,7 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
                 ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 105, 38)),
             })
             cycleDuration = 4.4
-        elseif palette.name == "Midnight Gold 2027" then
+        elseif palette.name == "Ano Novo 2027" then
             colors = ColorSequence.new({
                 ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 183, 48)),
                 ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 240, 196)),
@@ -1590,12 +1590,12 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     sizeConstraint.Parent = modal
 
     local modalCorner = Instance.new("UICorner")
-    modalCorner.CornerRadius = UDim.new(0, (isHalloweenTheme or palette.name == "Midnight Gold 2027") and 16 or 0)
+    modalCorner.CornerRadius = UDim.new(0, (isHalloweenTheme or palette.name == "Ano Novo 2027") and 16 or 0)
     modalCorner.Parent = modal
 
-    if isHalloweenTheme or palette.name == "Midnight Gold 2027" then
+    if isHalloweenTheme or palette.name == "Ano Novo 2027" then
         local modalGradient = Instance.new("UIGradient")
-        modalGradient.Color = palette.name == "Midnight Gold 2027"
+        modalGradient.Color = palette.name == "Ano Novo 2027"
             and ColorSequence.new(Color3.fromRGB(16, 22, 44), Color3.fromRGB(4, 7, 18))
             or ColorSequence.new(Color3.fromRGB(42, 22, 58), Color3.fromRGB(16, 8, 25))
         modalGradient.Rotation = 90
@@ -1979,12 +1979,12 @@ function showUpdateInfoWindow()
     sizeConstraint.Parent = modal
 
     local modalCorner = Instance.new("UICorner")
-    modalCorner.CornerRadius = UDim.new(0, (isHalloweenTheme or palette.name == "Midnight Gold 2027") and 16 or 0)
+    modalCorner.CornerRadius = UDim.new(0, (isHalloweenTheme or palette.name == "Ano Novo 2027") and 16 or 0)
     modalCorner.Parent = modal
 
-    if isHalloweenTheme or palette.name == "Midnight Gold 2027" then
+    if isHalloweenTheme or palette.name == "Ano Novo 2027" then
         local modalGradient = Instance.new("UIGradient")
-        modalGradient.Color = palette.name == "Midnight Gold 2027"
+        modalGradient.Color = palette.name == "Ano Novo 2027"
             and ColorSequence.new(Color3.fromRGB(16, 22, 44), Color3.fromRGB(4, 7, 18))
             or ColorSequence.new(Color3.fromRGB(42, 22, 58), Color3.fromRGB(16, 8, 25))
         modalGradient.Rotation = 90
@@ -2371,7 +2371,7 @@ end
         local startupPalette = emotesDarkGetStartupThemePalette()
         local isDefaultTheme = startupPalette.name == "Default"
         local isHalloweenTheme = startupPalette.name == "Halloween"
-        local isMidnightGoldTheme = startupPalette.name == "Midnight Gold 2027"
+        local isMidnightGoldTheme = startupPalette.name == "Ano Novo 2027"
         local loadingColors
         if isDefaultTheme then
             loadingColors = {
@@ -2582,7 +2582,7 @@ end
             end
             return ""
         end
-                local titleText = isHalloweenTheme and "EMOTE HALLOWEEN" or (isMidnightGoldTheme and "MIDNIGHT GOLD" or "EMOTE DARK")
+                local titleText = isHalloweenTheme and "EMOTE HALLOWEEN" or (isMidnightGoldTheme and "ANO NOVO 2027" or "EMOTE DARK")
         local titleFont = isHalloweenTheme and Enum.Font.Creepster or Enum.Font.GothamBlack
         local loadingViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
         local titleSize = (isHalloweenTheme or isMidnightGoldTheme) and 36 or 42
@@ -2627,7 +2627,7 @@ end
         local titleDropHeight = math.max(220, loadingViewport.Y * 0.72)
         local titleDropDuration = math.clamp(0.72 + loadingViewport.Y / 1800, 0.95, 1.35)
         local xOffset = (titleTextAreaWidth - titleWidth) / 2
-        if not isDefaultTheme then
+        if isHalloweenTheme then
             do
             local titleHat = Instance.new("ImageLabel")
             titleHat.Name = "HalloweenTitleHat"
@@ -2892,7 +2892,7 @@ end
         footer.Font = Enum.Font.GothamBold
         footer.TextXAlignment = Enum.TextXAlignment.Left
         footer.Parent = card
-        if not isDefaultTheme then
+        if isHalloweenTheme then
         local pumpkinImage = Instance.new("ImageLabel")
         pumpkinImage.Name = "RealisticPumpkinTrio"
         pumpkinImage.AnchorPoint = Vector2.new(1, 1)
@@ -2988,7 +2988,7 @@ end
         emotesDarkStartLoadingParticles(gui, particleLayer, loadingColors.particles, TweenService, function()
             return loadingFinished
         end)
-        local fallingLetterSet = isHalloweenTheme and {"H", "A", "L", "L", "O", "W", "E", "N"} or {"E", "M", "O", "T", "E", "D", "A", "R", "K"}
+        local fallingLetterSet = isHalloweenTheme and {"H", "A", "L", "L", "O", "W", "E", "N"} or (isMidnightGoldTheme and {"2", "0", "2", "7", "★"} or {"E", "M", "O", "T", "E", "D", "A", "R", "K"})
         if not isHalloweenTheme then
             for fallingIndex = 1, 14 do
                 local fallingLetter = Instance.new("TextLabel")
@@ -3032,7 +3032,7 @@ end
             end
         end
 
-                if not isDefaultTheme then
+                if isHalloweenTheme then
                     local candleSpecs = {{x = 0.43, height = 27}, {x = 0.50, height = 33}, {x = 0.57, height = 29}}
                     for candleIndex, candleSpec in ipairs(candleSpecs) do
                         local candle = Instance.new("Frame")
@@ -3088,7 +3088,7 @@ end
                     end
                 end
 
-        if not isDefaultTheme then
+        if isHalloweenTheme then
         local batFlightRows = {0.11, 0.19, 0.83, 0.91, 0.28, 0.76}
         local function createFlyingBat(batIndex)
             local bat = Instance.new("Frame")
@@ -4463,7 +4463,7 @@ function LoadConfig()
     environment.lastPlayedAnimation = Config.LastPlayedAnimationData
 end
 LoadConfig()
-if (tonumber(Config.ThemePresetVersion) or 0) < 3 then
+if (tonumber(Config.ThemePresetVersion) or 0) < 4 then
     if (tonumber(Config.ThemePresetVersion) or 0) < 2 and Config.SelectedTheme == "Halloween" then
         local savedThemeSelection
         pcall(function()
@@ -4476,10 +4476,10 @@ if (tonumber(Config.ThemePresetVersion) or 0) < 3 then
         end)
         Config.SelectedTheme = savedThemeSelection or "Default"
     end
-    -- Midnight Gold 2027 test: activate the new theme once so it can be
+    -- Ano Novo 2027 test: activate the new theme once so it can be
     -- seen right away; switching themes afterwards is respected.
-    Config.SelectedTheme = "Midnight Gold 2027"
-    Config.ThemePresetVersion = 3
+    Config.SelectedTheme = "Ano Novo 2027"
+    Config.ThemePresetVersion = 4
     SaveConfig()
 end
 
@@ -5462,7 +5462,7 @@ function SettingsThemeTargetColor(object, property, originalColor, themeData)
     local accent = TableToColor(themeData.Accent or {0, 255, 150})
     local image = TableToColor(themeData.ImageColor or {255, 255, 255})
     local isHalloween = themes and themeData == themes.Halloween
-    local isMidnightGold = themes and themeData == themes["Midnight Gold 2027"]
+    local isMidnightGold = themes and themeData == themes["Ano Novo 2027"]
     local surface = isHalloween and Color3.fromRGB(42, 26, 58) or (isMidnightGold and Color3.fromRGB(16, 22, 44) or background:Lerp(accent, 0.10))
     local input = background:Lerp(surface, 0.42)
     local inactive = background:Lerp(surface, 0.70)
@@ -8062,7 +8062,7 @@ function LoadThemes()
     midnightGoldTheme.Wheel.SelectionGradientColor = {255, 183, 48}
     midnightGoldTheme.Wheel.SelectionLineColor = {255, 226, 150}
 
-    local loaded = { Default = defaultTheme, Halloween = halloweenTheme, ["Midnight Gold 2027"] = midnightGoldTheme, Order = {"Default", "Halloween", "Midnight Gold 2027"} }
+    local loaded = { Default = defaultTheme, Halloween = halloweenTheme, ["Ano Novo 2027"] = midnightGoldTheme, Order = {"Default", "Halloween", "Ano Novo 2027"} }
     if isfile(ThemeConfigPath) then
         local success, decoded = pcall(function() return HttpService:JSONDecode(readfile(ThemeConfigPath)) end)
         if success and type(decoded) == "table" then
@@ -8079,15 +8079,15 @@ function LoadThemes()
                     data.IconColors.Left = {0, 0, 0}
                     data.IconColors.Right = {0, 0, 0}
                 end
-                if not decoded.Order and name ~= "Default" and name ~= "Halloween" and name ~= "Midnight Gold 2027" and not table.find(loaded.Order, name) then
+                if not decoded.Order and name ~= "Default" and name ~= "Halloween" and name ~= "Ano Novo 2027" and name ~= "Midnight Gold 2027" and not table.find(loaded.Order, name) then
                     table.insert(loaded.Order, name)
                 end
             end
             
             if decoded.Order then
-                loaded.Order = {"Default", "Halloween", "Midnight Gold 2027"}
+                loaded.Order = {"Default", "Halloween", "Ano Novo 2027"}
                 for _, name in ipairs(decoded.Order) do
-                    if name ~= "Default" and name ~= "Halloween" and name ~= "Midnight Gold 2027" and loaded[name] and not table.find(loaded.Order, name) then
+                    if name ~= "Default" and name ~= "Halloween" and name ~= "Ano Novo 2027" and name ~= "Midnight Gold 2027" and loaded[name] and not table.find(loaded.Order, name) then
                         table.insert(loaded.Order, name)
                     end
                 end
@@ -8099,7 +8099,7 @@ function LoadThemes()
 
             loaded.Default = DeepCopy(defaultTheme)
             loaded.Halloween = DeepCopy(halloweenTheme)
-            loaded["Midnight Gold 2027"] = DeepCopy(midnightGoldTheme)
+            loaded["Ano Novo 2027"] = DeepCopy(midnightGoldTheme)
             return loaded
         end
     end
@@ -8677,7 +8677,7 @@ end)
 themeDropdown = SettingsLib.AddDropdown(ThemeTab, "Select Theme", GetNames(), currentThemeName, function(v)
     currentThemeName = v
     Config.SelectedTheme = v
-    Config.ThemePresetVersion = 3
+    Config.ThemePresetVersion = 4
     themes.Selected = v
     SaveConfig()
     if themes[v] then
