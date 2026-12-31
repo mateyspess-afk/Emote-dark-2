@@ -6743,7 +6743,7 @@ function showMusicControlWindow()
     idBox.Parent = card
     idBox.BackgroundColor3 = inputColor
     idBox.Position = UDim2.new(0, 14, 0, 131)
-    idBox.Size = UDim2.new(1, -92, 0, 28)
+    idBox.Size = UDim2.new(1, -160, 0, 28)
     idBox.ClearTextOnFocus = false
     idBox.Font = Enum.Font.Gotham
     idBox.PlaceholderText = translation.idPlaceholder
@@ -6771,6 +6771,22 @@ function showMusicControlWindow()
     local addQueueCorner = Instance.new("UICorner")
     addQueueCorner.CornerRadius = UDim.new(0, 7)
     addQueueCorner.Parent = addQueueButton
+
+    local playIdButton = Instance.new("TextButton")
+    playIdButton.Name = "PlayIdNow"
+    playIdButton.Parent = card
+    playIdButton.BackgroundColor3 = accentColor
+    playIdButton.BorderSizePixel = 0
+    playIdButton.Position = UDim2.new(1, -138, 0, 131)
+    playIdButton.Size = UDim2.fromOffset(58, 28)
+    playIdButton.Font = Enum.Font.GothamBold
+    playIdButton.Text = "▶ " .. translation.play
+    playIdButton.TextColor3 = backgroundColor
+    playIdButton.TextSize = 10
+    playIdButton.ZIndex = 7002
+    local playIdCorner = Instance.new("UICorner")
+    playIdCorner.CornerRadius = UDim.new(0, 7)
+    playIdCorner.Parent = playIdButton
 
     local trackLabel = Instance.new("TextLabel")
     trackLabel.Name = "TrackName"
@@ -7132,6 +7148,23 @@ function showMusicControlWindow()
         status.Text = text
         status.TextColor3 = isError and Color3.fromRGB(255, 130, 130) or accentColor
     end
+
+    local function playFromIdBox()
+        local assetId = readIdBox()
+        if not assetId then
+            showMusicStatus(translation.invalidId, true)
+            return
+        end
+        showMusicStatus(translation.resolving)
+        setMusicTrackInfo(assetId, translation.resolving, translation.noCreator)
+        musicPlayTrack(assetId)
+        lookupTrackName(assetId)
+    end
+
+    playIdButton.MouseButton1Click:Connect(playFromIdBox)
+    idBox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then playFromIdBox() end
+    end)
 
     playButton.MouseButton1Click:Connect(function()
         local assetId = readIdBox()
