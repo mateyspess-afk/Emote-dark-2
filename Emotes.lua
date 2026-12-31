@@ -6343,6 +6343,7 @@ MUSIC_CONTROL_TRANSLATIONS = {
         emptyHistory = "Nothing played yet.",
         emptyQueue = "Queue is empty. Add a track with + Queue.",
         addedQueue = "Added to queue.", favoriteOn = "Saved to favorites.", favoriteOff = "Removed from favorites.",
+        restoreDefaults = "Restore defaults", restoredDefaults = "Settings restored to default.",
     },
     pt = {
         title = "PLAYER DE MÚSICA", idLabel = "ID do áudio", idPlaceholder = "Cole um ID de áudio do Roblox",
@@ -6359,6 +6360,7 @@ MUSIC_CONTROL_TRANSLATIONS = {
         emptyHistory = "Nada tocado ainda.",
         emptyQueue = "Fila vazia. Adicione com o botão + Fila.",
         addedQueue = "Adicionado à fila.", favoriteOn = "Salvo nos favoritos.", favoriteOff = "Removido dos favoritos.",
+        restoreDefaults = "Restaurar padrão", restoredDefaults = "Ajustes restaurados pro padrão.",
     },
     es = {
         title = "REPRODUCTOR DE MÚSICA", idLabel = "ID de audio", idPlaceholder = "Pega un ID de audio de Roblox",
@@ -6375,6 +6377,7 @@ MUSIC_CONTROL_TRANSLATIONS = {
         emptyHistory = "Nada reproducido aún.",
         emptyQueue = "Cola vacía. Agrega con el botón + Cola.",
         addedQueue = "Agregado a la cola.", favoriteOn = "Guardado en favoritos.", favoriteOff = "Quitado de favoritos.",
+        restoreDefaults = "Restaurar predeterminado", restoredDefaults = "Ajustes restaurados.",
     },
 }
 
@@ -7006,20 +7009,20 @@ function showMusicControlWindow()
         end)
         table.insert(musicInputConnections, inputConnection)
         applyValue(value)
-        return value
+        return applyValue
     end
 
-    createMusicSlider("volume", musicLibrary.Volume, 316, function(value)
+    local setVolumeSlider = createMusicSlider("volume", musicLibrary.Volume, 282, function(value)
         musicLibrary.Volume = value
         musicSound.Volume = value / 100
         scheduleMusicLibrarySave()
     end)
-    createMusicSlider("bass", musicLibrary.Bass, 355, function(value)
+    local setBassSlider = createMusicSlider("bass", musicLibrary.Bass, 318, function(value)
         musicLibrary.Bass = value
         musicBassEffect.LowGain = value / 100
         scheduleMusicLibrarySave()
     end)
-    createMusicSlider("speed", musicLibrary.Speed, 394, function(value)
+    local setSpeedSlider = createMusicSlider("speed", musicLibrary.Speed, 354, function(value)
         musicLibrary.Speed = value
         musicSound.PlaybackSpeed = value / 100
         scheduleMusicLibrarySave()
@@ -7054,10 +7057,13 @@ function showMusicControlWindow()
     repeatButton.TextSize = 10
     shuffleButton.TextSize = 10
 
+    local restoreDefaultsButton = createMusicButton("RestoreDefaults", translation.restoreDefaults, UDim2.new(0, 14, 0, 396), UDim2.new(1, -28, 0, 26), false)
+    restoreDefaultsButton.TextSize = 10
+
     local musicListMode = "favorites"
-    local favoritesTab = createMusicButton("FavoritesTab", translation.favorites, UDim2.new(0, 14, 0, 436), UDim2.fromOffset(86, 28), false)
-    local historyTab = createMusicButton("HistoryTab", translation.history, UDim2.new(0, 107, 0, 436), UDim2.fromOffset(86, 28), false)
-    local queueTab = createMusicButton("QueueTab", translation.queue, UDim2.new(1, -100, 0, 436), UDim2.fromOffset(86, 28), false)
+    local favoritesTab = createMusicButton("FavoritesTab", translation.favorites, UDim2.new(0, 14, 0, 430), UDim2.fromOffset(86, 28), false)
+    local historyTab = createMusicButton("HistoryTab", translation.history, UDim2.new(0, 107, 0, 430), UDim2.fromOffset(86, 28), false)
+    local queueTab = createMusicButton("QueueTab", translation.queue, UDim2.new(1, -100, 0, 430), UDim2.fromOffset(86, 28), false)
     favoritesTab.TextSize = 10
     historyTab.TextSize = 10
     queueTab.TextSize = 10
@@ -7067,7 +7073,7 @@ function showMusicControlWindow()
     musicList.Parent = card
     musicList.BackgroundColor3 = inputColor
     musicList.BorderSizePixel = 0
-    musicList.Position = UDim2.new(0, 14, 0, 470)
+    musicList.Position = UDim2.new(0, 14, 0, 464)
     musicList.Size = UDim2.new(1, -28, 0, 84)
     musicList.CanvasSize = UDim2.new(0, 0, 0, 0)
     musicList.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -7221,6 +7227,17 @@ function showMusicControlWindow()
     shuffleButton.MouseButton1Click:Connect(function()
         musicLibrary.Shuffle = not musicLibrary.Shuffle
         saveMusicLibrary()
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    restoreDefaultsButton.MouseButton1Click:Connect(function()
+        setVolumeSlider(100)
+        setBassSlider(0)
+        setSpeedSlider(100)
+        musicLibrary.Repeat = "off"
+        musicLibrary.Shuffle = false
+        saveMusicLibrary()
+        showMusicStatus(translation.restoredDefaults)
         if refreshMusicWindowUI then refreshMusicWindowUI() end
     end)
 
