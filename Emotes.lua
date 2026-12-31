@@ -6332,25 +6332,49 @@ MUSIC_CONTROL_TRANSLATIONS = {
         title = "EMOTES DARK PLAYER", idLabel = "Audio ID", idPlaceholder = "Paste a Roblox audio ID",
         track = "Track", noTrack = "Choose a track", resolving = "Loading track details...",
         invalidId = "Enter a valid numeric ID.", volume = "Volume", bass = "Bass",
-        play = "Play", pause = "Pause", scaleHint = "Fine-tune volume and bass · Roblox audio ID",
+        play = "Play", pause = "Pause", scaleHint = "Favorites, queue and speed are saved · Roblox audio ID",
         lookupFailed = "Details unavailable; playing by ID.", creator = "Creator", noCreator = "Creator unavailable",
         copyId = "Copy ID", copied = "Copied", copyUnavailable = "Clipboard is unavailable.",
+        favorites = "Favorites", history = "History", queue = "Queue", addQueue = "+ Queue",
+        previous = "Previous", next = "Next", speed = "Speed",
+        repeatOff = "Repeat: Off", repeatOne = "Repeat: One", repeatAll = "Repeat: All",
+        shuffleOn = "Shuffle: On", shuffleOff = "Shuffle: Off",
+        emptyFavorites = "No favorites yet. Tap the heart to save a track.",
+        emptyHistory = "Nothing played yet.",
+        emptyQueue = "Queue is empty. Add a track with + Queue.",
+        addedQueue = "Added to queue.", favoriteOn = "Saved to favorites.", favoriteOff = "Removed from favorites.",
     },
     pt = {
         title = "PLAYER DE MÚSICA", idLabel = "ID do áudio", idPlaceholder = "Cole um ID de áudio do Roblox",
         track = "Faixa", noTrack = "Escolha uma música", resolving = "Carregando detalhes da faixa...",
         invalidId = "Digite um ID numérico válido.", volume = "Volume", bass = "Grave",
-        play = "Tocar", pause = "Pausar", scaleHint = "Ajuste volume e grave · ID de áudio do Roblox",
+        play = "Tocar", pause = "Pausar", scaleHint = "Favoritos, fila e velocidade ficam salvos · ID do Roblox",
         lookupFailed = "Detalhes indisponíveis; reproduzindo pelo ID.", creator = "Criador", noCreator = "Criador não informado",
         copyId = "Copiar ID", copied = "Copiado", copyUnavailable = "Área de transferência indisponível.",
+        favorites = "Favoritos", history = "Histórico", queue = "Fila", addQueue = "+ Fila",
+        previous = "Anterior", next = "Próxima", speed = "Velocidade",
+        repeatOff = "Repetir: Não", repeatOne = "Repetir: Uma", repeatAll = "Repetir: Tudo",
+        shuffleOn = "Aleatório: Sim", shuffleOff = "Aleatório: Não",
+        emptyFavorites = "Nenhum favorito ainda. Toque no coração pra salvar.",
+        emptyHistory = "Nada tocado ainda.",
+        emptyQueue = "Fila vazia. Adicione com o botão + Fila.",
+        addedQueue = "Adicionado à fila.", favoriteOn = "Salvo nos favoritos.", favoriteOff = "Removido dos favoritos.",
     },
     es = {
         title = "REPRODUCTOR DE MÚSICA", idLabel = "ID de audio", idPlaceholder = "Pega un ID de audio de Roblox",
         track = "Pista", noTrack = "Elige una canción", resolving = "Cargando detalles de la pista...",
         invalidId = "Escribe un ID numérico válido.", volume = "Volumen", bass = "Graves",
-        play = "Reproducir", pause = "Pausar", scaleHint = "Ajusta volumen y graves · ID de audio de Roblox",
+        play = "Reproducir", pause = "Pausar", scaleHint = "Favoritos, cola y velocidad se guardan · ID de Roblox",
         lookupFailed = "Detalles no disponibles; reproduciendo por ID.", creator = "Creador", noCreator = "Creador no disponible",
         copyId = "Copiar ID", copied = "Copiado", copyUnavailable = "Portapapeles no disponible.",
+        favorites = "Favoritos", history = "Historial", queue = "Cola", addQueue = "+ Cola",
+        previous = "Anterior", next = "Siguiente", speed = "Velocidad",
+        repeatOff = "Repetir: No", repeatOne = "Repetir: Una", repeatAll = "Repetir: Todo",
+        shuffleOn = "Aleatorio: Sí", shuffleOff = "Aleatorio: No",
+        emptyFavorites = "Sin favoritos aún. Toca el corazón para guardar.",
+        emptyHistory = "Nada reproducido aún.",
+        emptyQueue = "Cola vacía. Agrega con el botón + Cola.",
+        addedQueue = "Agregado a la cola.", favoriteOn = "Guardado en favoritos.", favoriteOff = "Quitado de favoritos.",
     },
 }
 
@@ -6382,11 +6406,169 @@ if not musicBassEffect or not musicBassEffect:IsA("EqualizerSoundEffect") then
     musicBassEffect.Parent = musicSound
 end
 
+musicCurrentTrackName = nil
+musicWindowRefresh = nil
+musicLibraryPath = "dark/EmoteMusic.json"
+musicLibrary = {
+    Favorites = {}, History = {}, Queue = {}, QueueIndex = 0,
+    Repeat = "off", Shuffle = false, Volume = 100, Bass = 0, Speed = 100,
+}
+
+local function musicCleanEntries(list)
+    local cleaned = {}
+    if type(list) == "table" then
+        for _, entry in ipairs(list) do
+            if type(entry) == "table" and tostring(entry.Id or ""):match("^%d+$") then
+                table.insert(cleaned, { Id = tostring(entry.Id), Name = type(entry.Name) == "string" and entry.Name or nil })
+            end
+        end
+    end
+    return cleaned
+end
+
+do
+    local ok, decoded = pcall(function()
+        if isfile(musicLibraryPath) then
+            return HttpService:JSONDecode(readfile(musicLibraryPath))
+        end
+        return nil
+    end)
+    if ok and type(decoded) == "table" then
+        musicLibrary.Favorites = musicCleanEntries(decoded.Favorites)
+        musicLibrary.History = musicCleanEntries(decoded.History)
+        musicLibrary.Queue = musicCleanEntries(decoded.Queue)
+        musicLibrary.QueueIndex = math.clamp(math.floor(tonumber(decoded.QueueIndex) or 0), 0, #musicLibrary.Queue)
+        if decoded.Repeat == "one" or decoded.Repeat == "all" then musicLibrary.Repeat = decoded.Repeat end
+        musicLibrary.Shuffle = decoded.Shuffle == true
+        musicLibrary.Volume = math.clamp(math.floor(tonumber(decoded.Volume) or 100), 0, 1000)
+        musicLibrary.Bass = math.clamp(math.floor(tonumber(decoded.Bass) or 0), 0, 1000)
+        musicLibrary.Speed = math.clamp(math.floor(tonumber(decoded.Speed) or 100), 50, 200)
+    end
+end
+
+musicSound.Volume = musicLibrary.Volume / 100
+musicBassEffect.LowGain = musicLibrary.Bass / 100
+musicSound.PlaybackSpeed = musicLibrary.Speed / 100
+
+function saveMusicLibrary()
+    pcall(function()
+        if not isfolder("dark") then makefolder("dark") end
+        writefile(musicLibraryPath, HttpService:JSONEncode(musicLibrary))
+    end)
+end
+
+musicLibrarySaveToken = 0
+function scheduleMusicLibrarySave()
+    musicLibrarySaveToken = musicLibrarySaveToken + 1
+    local token = musicLibrarySaveToken
+    task.delay(0.6, function()
+        if token == musicLibrarySaveToken then saveMusicLibrary() end
+    end)
+end
+
+function musicFindEntry(list, assetId)
+    for index, entry in ipairs(list) do
+        if entry.Id == assetId then return entry, index end
+    end
+    return nil, nil
+end
+
+function musicRememberTrackName(assetId, name)
+    if not assetId or not name or name == "" then return end
+    if musicCurrentTrackId == assetId then musicCurrentTrackName = name end
+    for _, list in ipairs({ musicLibrary.Favorites, musicLibrary.History, musicLibrary.Queue }) do
+        local entry = musicFindEntry(list, assetId)
+        if entry then entry.Name = name end
+    end
+    scheduleMusicLibrarySave()
+end
+
+function musicLookupTrackName(assetId)
+    task.spawn(function()
+        local ok, info = pcall(function()
+            return game:GetService("MarketplaceService"):GetProductInfo(tonumber(assetId), Enum.InfoType.Asset)
+        end)
+        if ok and type(info) == "table" and type(info.Name) == "string" and info.Name ~= "" then
+            local name = info.Name
+            if #name > 72 then name = string.sub(name, 1, 69) .. "..." end
+            musicRememberTrackName(assetId, name)
+            if musicWindowRefresh then pcall(musicWindowRefresh) end
+        end
+    end)
+end
+
+function musicPlayTrack(assetId, knownName, queueIndex)
+    assetId = tostring(assetId)
+    musicCurrentTrackId = assetId
+    musicCurrentTrackName = knownName
+    if queueIndex ~= nil then
+        musicLibrary.QueueIndex = queueIndex
+    else
+        local _, foundIndex = musicFindEntry(musicLibrary.Queue, assetId)
+        musicLibrary.QueueIndex = foundIndex or 0
+    end
+    local _, historyIndex = musicFindEntry(musicLibrary.History, assetId)
+    if historyIndex then table.remove(musicLibrary.History, historyIndex) end
+    table.insert(musicLibrary.History, 1, { Id = assetId, Name = knownName })
+    while #musicLibrary.History > 30 do table.remove(musicLibrary.History) end
+    musicSound:Stop()
+    musicSound.SoundId = "rbxassetid://" .. assetId
+    musicSound.PlaybackSpeed = musicLibrary.Speed / 100
+    musicSound.TimePosition = 0
+    musicSound:Play()
+    saveMusicLibrary()
+    musicLookupTrackName(assetId)
+    if musicWindowRefresh then pcall(musicWindowRefresh) end
+end
+
+function musicPlayQueueIndex(index)
+    local entry = musicLibrary.Queue[index]
+    if not entry then return false end
+    musicPlayTrack(entry.Id, entry.Name, index)
+    return true
+end
+
+function musicAdvanceQueue(direction, automatic)
+    local count = #musicLibrary.Queue
+    if count == 0 then return false end
+    if musicLibrary.Shuffle and direction > 0 and count > 1 then
+        local index = musicLibrary.QueueIndex
+        while index == musicLibrary.QueueIndex do
+            index = math.random(1, count)
+        end
+        return musicPlayQueueIndex(index)
+    end
+    local index = musicLibrary.QueueIndex + direction
+    if index > count then
+        if automatic and musicLibrary.Repeat ~= "all" then return false end
+        index = 1
+    elseif index < 1 then
+        index = count
+    end
+    return musicPlayQueueIndex(index)
+end
+
+if musicEndedConnection then
+    pcall(function() musicEndedConnection:Disconnect() end)
+end
+do
+    musicEndedConnection = musicSound.Ended:Connect(function()
+        if musicLibrary.Repeat == "one" and musicCurrentTrackId then
+            musicSound.TimePosition = 0
+            musicSound:Play()
+        else
+            musicAdvanceQueue(1, true)
+        end
+        if musicWindowRefresh then pcall(musicWindowRefresh) end
+    end)
+end
+
 function closeMusicControlWindow()
     for _, connection in ipairs(musicInputConnections) do
         pcall(function() connection:Disconnect() end)
     end
     musicInputConnections = {}
+    musicWindowRefresh = nil
     if musicWindow then
         musicWindow:Destroy()
         musicWindow = nil
@@ -6447,7 +6629,7 @@ function showMusicControlWindow()
     card.Parent = SettingsLib.UI
     card.AnchorPoint = Vector2.new(0, 0.5)
     card.Position = UDim2.new(0.08, 0, 0.5, 0)
-    card.Size = UDim2.fromOffset(290, 345)
+    card.Size = UDim2.fromOffset(300, 582)
     card.BackgroundColor3 = backgroundColor
     card.BorderSizePixel = 0
     card.Active = true
@@ -6561,7 +6743,7 @@ function showMusicControlWindow()
     idBox.Parent = card
     idBox.BackgroundColor3 = inputColor
     idBox.Position = UDim2.new(0, 14, 0, 131)
-    idBox.Size = UDim2.new(1, -28, 0, 28)
+    idBox.Size = UDim2.new(1, -92, 0, 28)
     idBox.ClearTextOnFocus = false
     idBox.Font = Enum.Font.Gotham
     idBox.PlaceholderText = translation.idPlaceholder
@@ -6574,12 +6756,28 @@ function showMusicControlWindow()
     idCorner.CornerRadius = UDim.new(0, 7)
     idCorner.Parent = idBox
 
+    local addQueueButton = Instance.new("TextButton")
+    addQueueButton.Name = "AddToQueue"
+    addQueueButton.Parent = card
+    addQueueButton.BackgroundColor3 = surfaceColor
+    addQueueButton.BorderSizePixel = 0
+    addQueueButton.Position = UDim2.new(1, -72, 0, 131)
+    addQueueButton.Size = UDim2.fromOffset(58, 28)
+    addQueueButton.Font = Enum.Font.GothamBold
+    addQueueButton.Text = translation.addQueue
+    addQueueButton.TextColor3 = accentColor
+    addQueueButton.TextSize = 10
+    addQueueButton.ZIndex = 7002
+    local addQueueCorner = Instance.new("UICorner")
+    addQueueCorner.CornerRadius = UDim.new(0, 7)
+    addQueueCorner.Parent = addQueueButton
+
     local trackLabel = Instance.new("TextLabel")
     trackLabel.Name = "TrackName"
     trackLabel.Parent = card
     trackLabel.BackgroundTransparency = 1
     trackLabel.Position = UDim2.new(0, 82, 0, 44)
-    trackLabel.Size = UDim2.new(1, -96, 0, 22)
+    trackLabel.Size = UDim2.new(1, -132, 0, 22)
     trackLabel.Font = Enum.Font.Gotham
     trackLabel.Text = translation.noTrack
     trackLabel.TextColor3 = textColor
@@ -6594,7 +6792,7 @@ function showMusicControlWindow()
     creatorLabel.Parent = card
     creatorLabel.BackgroundTransparency = 1
     creatorLabel.Position = UDim2.new(0, 82, 0, 67)
-    creatorLabel.Size = UDim2.new(1, -96, 0, 14)
+    creatorLabel.Size = UDim2.new(1, -132, 0, 14)
     creatorLabel.Font = Enum.Font.Gotham
     creatorLabel.Text = translation.creator .. ": " .. translation.noCreator
     creatorLabel.TextColor3 = mutedTextColor
@@ -6644,6 +6842,22 @@ function showMusicControlWindow()
     copyIdCorner.CornerRadius = UDim.new(0, 7)
     copyIdCorner.Parent = copyIdButton
 
+    local favoriteButton = Instance.new("TextButton")
+    favoriteButton.Name = "FavoriteToggle"
+    favoriteButton.Parent = card
+    favoriteButton.BackgroundColor3 = inputColor
+    favoriteButton.BorderSizePixel = 0
+    favoriteButton.Position = UDim2.new(1, -46, 0, 44)
+    favoriteButton.Size = UDim2.fromOffset(30, 30)
+    favoriteButton.Font = Enum.Font.GothamBold
+    favoriteButton.Text = "♡"
+    favoriteButton.TextColor3 = mutedTextColor
+    favoriteButton.TextSize = 17
+    favoriteButton.ZIndex = 7004
+    local favoriteCorner = Instance.new("UICorner")
+    favoriteCorner.CornerRadius = UDim.new(0, 8)
+    favoriteCorner.Parent = favoriteButton
+
     local status = Instance.new("TextLabel")
     status.Name = "Status"
     status.Parent = card
@@ -6692,8 +6906,10 @@ function showMusicControlWindow()
     timeLabel.TextXAlignment = Enum.TextXAlignment.Right
     timeLabel.ZIndex = 7002
 
-    local function createMusicSlider(key, initialValue, top, onValueChanged)
-        local value = math.clamp(math.floor(initialValue + 0.5), 0, 1000)
+    local function createMusicSlider(key, initialValue, top, onValueChanged, minValue, maxValue, formatValue)
+        minValue = minValue or 0
+        maxValue = maxValue or 1000
+        local value = math.clamp(math.floor(initialValue + 0.5), minValue, maxValue)
         local label = Instance.new("TextLabel")
         label.Parent = card
         label.BackgroundTransparency = 1
@@ -6720,7 +6936,7 @@ function showMusicControlWindow()
 
         local fill = Instance.new("Frame")
         fill.Parent = track
-        fill.Size = UDim2.new(value / 1000, 0, 1, 0)
+        fill.Size = UDim2.new((value - minValue) / (maxValue - minValue), 0, 1, 0)
         fill.BackgroundColor3 = accentColor
         fill.BorderSizePixel = 0
         fill.ZIndex = 7003
@@ -6731,7 +6947,7 @@ function showMusicControlWindow()
         local knob = Instance.new("Frame")
         knob.Parent = track
         knob.AnchorPoint = Vector2.new(0.5, 0.5)
-        knob.Position = UDim2.new(value / 1000, 0, 0.5, 0)
+        knob.Position = UDim2.new((value - minValue) / (maxValue - minValue), 0, 0.5, 0)
         knob.Size = UDim2.fromOffset(16, 16)
         knob.BackgroundColor3 = Color3.fromRGB(245, 245, 245)
         knob.BorderSizePixel = 0
@@ -6741,15 +6957,15 @@ function showMusicControlWindow()
         knobCorner.Parent = knob
 
         local function applyValue(nextValue)
-            value = math.clamp(math.floor(nextValue + 0.5), 0, 1000)
-            label.Text = translation[key] .. ": " .. tostring(value) .. " / 1000"
-            fill.Size = UDim2.new(value / 1000, 0, 1, 0)
-            knob.Position = UDim2.new(value / 1000, 0, 0.5, 0)
+            value = math.clamp(math.floor(nextValue + 0.5), minValue, maxValue)
+            label.Text = translation[key] .. ": " .. (formatValue and formatValue(value) or (tostring(value) .. " / 1000"))
+            fill.Size = UDim2.new((value - minValue) / (maxValue - minValue), 0, 1, 0)
+            knob.Position = UDim2.new((value - minValue) / (maxValue - minValue), 0, 0.5, 0)
             onValueChanged(value)
         end
         local function setValueFromX(x)
             local width = math.max(track.AbsoluteSize.X, 1)
-            applyValue(((x - track.AbsolutePosition.X) / width) * 1000)
+            applyValue(minValue + ((x - track.AbsolutePosition.X) / width) * (maxValue - minValue))
         end
         local dragging = false
         local dragInput = nil
@@ -6777,13 +6993,22 @@ function showMusicControlWindow()
         return value
     end
 
-    local currentVolume = math.clamp(math.floor((tonumber(musicSound.Volume) or 1) * 100 + 0.5), 0, 1000)
-    local currentBass = math.clamp(math.floor((tonumber(musicBassEffect.LowGain) or 0) * 100 + 0.5), 0, 1000)
-    createMusicSlider("volume", currentVolume, 201, function(value)
+    createMusicSlider("volume", musicLibrary.Volume, 316, function(value)
+        musicLibrary.Volume = value
         musicSound.Volume = value / 100
+        scheduleMusicLibrarySave()
     end)
-    createMusicSlider("bass", currentBass, 240, function(value)
+    createMusicSlider("bass", musicLibrary.Bass, 355, function(value)
+        musicLibrary.Bass = value
         musicBassEffect.LowGain = value / 100
+        scheduleMusicLibrarySave()
+    end)
+    createMusicSlider("speed", musicLibrary.Speed, 394, function(value)
+        musicLibrary.Speed = value
+        musicSound.PlaybackSpeed = value / 100
+        scheduleMusicLibrarySave()
+    end, 50, 200, function(value)
+        return string.format("%.2fx", value / 100)
     end)
 
     local function createMusicButton(name, text, position, size, isPrimary)
@@ -6805,13 +7030,52 @@ function showMusicControlWindow()
         corner.Parent = button
         return button
     end
-    local playButton = createMusicButton("Play", translation.play, UDim2.new(0, 14, 0, 280), UDim2.fromOffset(126, 34), true)
-    local pauseButton = createMusicButton("Pause", translation.pause, UDim2.new(1, -140, 0, 280), UDim2.fromOffset(126, 34), false)
+    local previousButton = createMusicButton("Previous", translation.previous, UDim2.new(0, 14, 0, 204), UDim2.fromOffset(80, 34), false)
+    local playButton = createMusicButton("PlayPause", translation.play, UDim2.new(0, 102, 0, 204), UDim2.fromOffset(96, 34), true)
+    local nextButton = createMusicButton("Next", translation.next, UDim2.new(1, -94, 0, 204), UDim2.fromOffset(80, 34), false)
+    local repeatButton = createMusicButton("RepeatToggle", translation.repeatOff, UDim2.new(0, 14, 0, 244), UDim2.fromOffset(132, 28), false)
+    local shuffleButton = createMusicButton("ShuffleToggle", translation.shuffleOff, UDim2.new(1, -146, 0, 244), UDim2.fromOffset(132, 28), false)
+    repeatButton.TextSize = 10
+    shuffleButton.TextSize = 10
+
+    local musicListMode = "favorites"
+    local favoritesTab = createMusicButton("FavoritesTab", translation.favorites, UDim2.new(0, 14, 0, 436), UDim2.fromOffset(86, 28), false)
+    local historyTab = createMusicButton("HistoryTab", translation.history, UDim2.new(0, 107, 0, 436), UDim2.fromOffset(86, 28), false)
+    local queueTab = createMusicButton("QueueTab", translation.queue, UDim2.new(1, -100, 0, 436), UDim2.fromOffset(86, 28), false)
+    favoritesTab.TextSize = 10
+    historyTab.TextSize = 10
+    queueTab.TextSize = 10
+
+    local musicList = Instance.new("ScrollingFrame")
+    musicList.Name = "MusicList"
+    musicList.Parent = card
+    musicList.BackgroundColor3 = inputColor
+    musicList.BorderSizePixel = 0
+    musicList.Position = UDim2.new(0, 14, 0, 470)
+    musicList.Size = UDim2.new(1, -28, 0, 84)
+    musicList.CanvasSize = UDim2.new(0, 0, 0, 0)
+    musicList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    musicList.ScrollBarThickness = 4
+    musicList.ScrollBarImageColor3 = accentColor
+    musicList.ZIndex = 7002
+    local musicListCorner = Instance.new("UICorner")
+    musicListCorner.CornerRadius = UDim.new(0, 8)
+    musicListCorner.Parent = musicList
+    local musicListLayout = Instance.new("UIListLayout")
+    musicListLayout.Padding = UDim.new(0, 4)
+    musicListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    musicListLayout.Parent = musicList
+    local musicListPadding = Instance.new("UIPadding")
+    musicListPadding.PaddingTop = UDim.new(0, 5)
+    musicListPadding.PaddingLeft = UDim.new(0, 5)
+    musicListPadding.PaddingRight = UDim.new(0, 5)
+    musicListPadding.PaddingBottom = UDim.new(0, 5)
+    musicListPadding.Parent = musicList
 
     local scaleHint = Instance.new("TextLabel")
     scaleHint.Parent = card
     scaleHint.BackgroundTransparency = 1
-    scaleHint.Position = UDim2.new(0, 14, 0, 318)
+    scaleHint.Position = UDim2.new(0, 14, 0, 558)
     scaleHint.Size = UDim2.new(1, -28, 0, 16)
     scaleHint.Font = Enum.Font.Gotham
     scaleHint.Text = translation.scaleHint
@@ -6820,6 +7084,7 @@ function showMusicControlWindow()
     scaleHint.TextXAlignment = Enum.TextXAlignment.Center
     scaleHint.ZIndex = 7002
 
+    local refreshMusicWindowUI
     local function setMusicTrackInfo(assetId, name, creatorName)
         idInfoValue.Text = tostring(assetId or "—")
         trackLabel.Text = name or translation.noTrack
@@ -6844,7 +7109,9 @@ function showMusicControlWindow()
                 local creatorName = type(info.Creator) == "table" and tostring(info.Creator.Name or "") or ""
                 if creatorName == "" then creatorName = translation.noCreator end
                 setMusicTrackInfo(assetId, name, creatorName)
+                musicRememberTrackName(assetId, name)
                 status.Text = ""
+                if refreshMusicWindowUI then refreshMusicWindowUI() end
             else
                 setMusicTrackInfo(assetId, translation.track .. " #" .. assetId, translation.noCreator)
                 status.Text = translation.lookupFailed
@@ -6852,33 +7119,233 @@ function showMusicControlWindow()
         end)
     end
 
-    playButton.MouseButton1Click:Connect(function()
+    local function readIdBox()
         local rawId = idBox.Text:gsub("%s+", "")
         local numericId = tonumber(rawId)
         if not numericId or numericId <= 0 or rawId:match("^%d+$") == nil then
-            status.Text = translation.invalidId
-            status.TextColor3 = Color3.fromRGB(255, 130, 130)
-            return
+            return nil
         end
-        local assetId = tostring(math.floor(numericId))
-        musicCurrentTrackId = assetId
-        status.TextColor3 = accentColor
-        status.Text = translation.resolving
-        setMusicTrackInfo(assetId, translation.resolving, translation.noCreator)
-        musicSound:Stop()
-        musicSound.SoundId = "rbxassetid://" .. assetId
-        musicSound.TimePosition = 0
-        musicSound:Play()
-        lookupTrackName(assetId)
+        return tostring(math.floor(numericId))
+    end
+
+    local function showMusicStatus(text, isError)
+        status.Text = text
+        status.TextColor3 = isError and Color3.fromRGB(255, 130, 130) or accentColor
+    end
+
+    playButton.MouseButton1Click:Connect(function()
+        local assetId = readIdBox()
+        if assetId and assetId ~= musicCurrentTrackId then
+            showMusicStatus(translation.resolving)
+            setMusicTrackInfo(assetId, translation.resolving, translation.noCreator)
+            musicPlayTrack(assetId)
+            lookupTrackName(assetId)
+        elseif musicSound.IsPlaying then
+            musicSound:Pause()
+            showMusicStatus(translation.pause)
+            if refreshMusicWindowUI then refreshMusicWindowUI() end
+        elseif musicCurrentTrackId and musicSound.SoundId ~= "" then
+            musicSound:Play()
+            showMusicStatus("")
+            if refreshMusicWindowUI then refreshMusicWindowUI() end
+        elseif assetId then
+            showMusicStatus(translation.resolving)
+            setMusicTrackInfo(assetId, translation.resolving, translation.noCreator)
+            musicPlayTrack(assetId)
+            lookupTrackName(assetId)
+        else
+            showMusicStatus(translation.invalidId, true)
+        end
     end)
 
-    pauseButton.MouseButton1Click:Connect(function()
-        if musicSound.IsPlaying then
-            musicSound:Pause()
-            status.TextColor3 = mutedTextColor
-            status.Text = translation.pause
+    previousButton.MouseButton1Click:Connect(function()
+        if musicSound.TimePosition > 3 or #musicLibrary.Queue == 0 then
+            musicSound.TimePosition = 0
+            if musicCurrentTrackId then musicSound:Play() end
+        else
+            musicAdvanceQueue(-1, false)
         end
     end)
+
+    nextButton.MouseButton1Click:Connect(function()
+        if not musicAdvanceQueue(1, false) then
+            showMusicStatus(translation.emptyQueue, true)
+        end
+    end)
+
+    repeatButton.MouseButton1Click:Connect(function()
+        if musicLibrary.Repeat == "off" then
+            musicLibrary.Repeat = "one"
+        elseif musicLibrary.Repeat == "one" then
+            musicLibrary.Repeat = "all"
+        else
+            musicLibrary.Repeat = "off"
+        end
+        saveMusicLibrary()
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    shuffleButton.MouseButton1Click:Connect(function()
+        musicLibrary.Shuffle = not musicLibrary.Shuffle
+        saveMusicLibrary()
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    favoriteButton.MouseButton1Click:Connect(function()
+        if not musicCurrentTrackId then
+            showMusicStatus(translation.invalidId, true)
+            return
+        end
+        local _, favoriteIndex = musicFindEntry(musicLibrary.Favorites, musicCurrentTrackId)
+        if favoriteIndex then
+            table.remove(musicLibrary.Favorites, favoriteIndex)
+            showMusicStatus(translation.favoriteOff)
+        else
+            table.insert(musicLibrary.Favorites, 1, { Id = musicCurrentTrackId, Name = musicCurrentTrackName })
+            showMusicStatus(translation.favoriteOn)
+        end
+        saveMusicLibrary()
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    addQueueButton.MouseButton1Click:Connect(function()
+        local assetId = readIdBox()
+        if not assetId then
+            showMusicStatus(translation.invalidId, true)
+            return
+        end
+        table.insert(musicLibrary.Queue, { Id = assetId })
+        saveMusicLibrary()
+        musicLookupTrackName(assetId)
+        showMusicStatus(translation.addedQueue)
+        if not musicSound.IsPlaying and not musicCurrentTrackId then
+            musicPlayQueueIndex(#musicLibrary.Queue)
+        elseif refreshMusicWindowUI then
+            refreshMusicWindowUI()
+        end
+    end)
+
+    favoritesTab.MouseButton1Click:Connect(function()
+        musicListMode = "favorites"
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+    historyTab.MouseButton1Click:Connect(function()
+        musicListMode = "history"
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+    queueTab.MouseButton1Click:Connect(function()
+        musicListMode = "queue"
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    local function renderMusicList()
+        for _, child in ipairs(musicList:GetChildren()) do
+            if child:IsA("GuiObject") then child:Destroy() end
+        end
+        local list = musicListMode == "favorites" and musicLibrary.Favorites
+            or musicListMode == "history" and musicLibrary.History
+            or musicLibrary.Queue
+        if #list == 0 then
+            local empty = Instance.new("TextLabel")
+            empty.Parent = musicList
+            empty.BackgroundTransparency = 1
+            empty.Size = UDim2.new(1, -10, 0, 30)
+            empty.Font = Enum.Font.Gotham
+            empty.Text = musicListMode == "favorites" and translation.emptyFavorites
+                or musicListMode == "history" and translation.emptyHistory
+                or translation.emptyQueue
+            empty.TextColor3 = mutedTextColor
+            empty.TextSize = 10
+            empty.TextWrapped = true
+            empty.ZIndex = 7003
+            return
+        end
+        for index, entry in ipairs(list) do
+            local isCurrent = entry.Id == musicCurrentTrackId
+                and (musicListMode ~= "queue" or index == musicLibrary.QueueIndex)
+            local row = Instance.new("Frame")
+            row.Name = "MusicRow" .. index
+            row.Parent = musicList
+            row.BackgroundColor3 = isCurrent and surfaceColor or backgroundColor
+            row.BorderSizePixel = 0
+            row.Size = UDim2.new(1, -10, 0, 30)
+            row.LayoutOrder = index
+            row.ZIndex = 7003
+            local rowCorner = Instance.new("UICorner")
+            rowCorner.CornerRadius = UDim.new(0, 6)
+            rowCorner.Parent = row
+            local rowButton = Instance.new("TextButton")
+            rowButton.Parent = row
+            rowButton.BackgroundTransparency = 1
+            rowButton.Position = UDim2.fromOffset(8, 0)
+            rowButton.Size = UDim2.new(1, -44, 1, 0)
+            rowButton.Font = isCurrent and Enum.Font.GothamBold or Enum.Font.Gotham
+            rowButton.Text = (isCurrent and "♪ " or "") .. (entry.Name or (translation.track .. " #" .. entry.Id))
+            rowButton.TextColor3 = isCurrent and accentColor or textColor
+            rowButton.TextSize = 10
+            rowButton.TextTruncate = Enum.TextTruncate.AtEnd
+            rowButton.TextXAlignment = Enum.TextXAlignment.Left
+            rowButton.ZIndex = 7004
+            rowButton.MouseButton1Click:Connect(function()
+                idBox.Text = entry.Id
+                if musicListMode == "queue" then
+                    musicPlayQueueIndex(index)
+                else
+                    musicPlayTrack(entry.Id, entry.Name)
+                end
+                lookupTrackName(entry.Id)
+            end)
+            local removeButton = Instance.new("TextButton")
+            removeButton.Parent = row
+            removeButton.BackgroundTransparency = 1
+            removeButton.Position = UDim2.new(1, -30, 0, 0)
+            removeButton.Size = UDim2.fromOffset(26, 30)
+            removeButton.Font = Enum.Font.GothamBold
+            removeButton.Text = "×"
+            removeButton.TextColor3 = mutedTextColor
+            removeButton.TextSize = 16
+            removeButton.ZIndex = 7004
+            removeButton.MouseButton1Click:Connect(function()
+                table.remove(list, index)
+                if musicListMode == "queue" then
+                    if index < musicLibrary.QueueIndex then
+                        musicLibrary.QueueIndex = musicLibrary.QueueIndex - 1
+                    elseif index == musicLibrary.QueueIndex then
+                        musicLibrary.QueueIndex = 0
+                    end
+                end
+                saveMusicLibrary()
+                if refreshMusicWindowUI then refreshMusicWindowUI() end
+            end)
+        end
+    end
+
+    refreshMusicWindowUI = function()
+        if not (musicWindow and musicWindow.Parent) then return end
+        local isFavorite = musicCurrentTrackId and musicFindEntry(musicLibrary.Favorites, musicCurrentTrackId) ~= nil
+        favoriteButton.Text = isFavorite and "♥" or "♡"
+        favoriteButton.TextColor3 = isFavorite and accentColor or mutedTextColor
+        repeatButton.Text = musicLibrary.Repeat == "one" and translation.repeatOne
+            or musicLibrary.Repeat == "all" and translation.repeatAll
+            or translation.repeatOff
+        repeatButton.TextColor3 = musicLibrary.Repeat ~= "off" and accentColor or textColor
+        shuffleButton.Text = musicLibrary.Shuffle and translation.shuffleOn or translation.shuffleOff
+        shuffleButton.TextColor3 = musicLibrary.Shuffle and accentColor or textColor
+        playButton.Text = musicSound.IsPlaying and translation.pause or translation.play
+        favoritesTab.BackgroundColor3 = musicListMode == "favorites" and accentColor or surfaceColor
+        favoritesTab.TextColor3 = musicListMode == "favorites" and backgroundColor or textColor
+        historyTab.BackgroundColor3 = musicListMode == "history" and accentColor or surfaceColor
+        historyTab.TextColor3 = musicListMode == "history" and backgroundColor or textColor
+        queueTab.BackgroundColor3 = musicListMode == "queue" and accentColor or surfaceColor
+        queueTab.TextColor3 = musicListMode == "queue" and backgroundColor or textColor
+        if musicCurrentTrackId then
+            idInfoValue.Text = musicCurrentTrackId
+            if musicCurrentTrackName then trackLabel.Text = musicCurrentTrackName end
+            artwork.Image = "rbxthumb://type=Asset&id=" .. musicCurrentTrackId .. "&w=150&h=150"
+        end
+        renderMusicList()
+    end
+    musicWindowRefresh = refreshMusicWindowUI
 
     copyIdButton.MouseButton1Click:Connect(function()
         local rawId = idBox.Text:gsub("%s+", "")
@@ -6933,8 +7400,8 @@ function showMusicControlWindow()
         local currentWidth = card.AbsoluteSize.X / math.max(cardScale.Scale, 0.01)
         local currentHeight = card.AbsoluteSize.Y / math.max(cardScale.Scale, 0.01)
         if viewport.X <= 0 or viewport.Y <= 0 or currentWidth <= 0 or currentHeight <= 0 then return end
-        local desiredWidth = math.clamp(viewport.X * 0.25, 250, 300)
-        local desiredHeight = math.clamp(viewport.Y * 0.5, 320, 360)
+        local desiredWidth = math.clamp(viewport.X * 0.34, 250, 320)
+        local desiredHeight = math.clamp(viewport.Y * 0.94, 320, 640)
         cardScale.Scale = math.min(desiredWidth / currentWidth, desiredHeight / currentHeight)
         local margin = math.max(16, viewport.X * 0.04)
         local desiredX = math.min(math.max(viewport.X * 0.08, margin), math.max(margin, viewport.X - card.AbsoluteSize.X - margin))
@@ -6953,9 +7420,10 @@ function showMusicControlWindow()
     if existingId then
         idBox.Text = existingId
         musicCurrentTrackId = existingId
-        setMusicTrackInfo(existingId, translation.resolving, translation.noCreator)
+        setMusicTrackInfo(existingId, musicCurrentTrackName or translation.resolving, translation.noCreator)
         lookupTrackName(existingId)
     end
+    refreshMusicWindowUI()
 end
 
 function showBugReportWindow()
