@@ -1799,7 +1799,8 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     okButton.TextSize = 15
     okButton.TextTransparency = 1
     okButton.AutoButtonColor = true
-    okButton.ZIndex = 2
+    okButton.Active = true
+    okButton.ZIndex = 5
     okButton.Parent = modal
 
     local buttonCorner = Instance.new("UICorner")
@@ -1819,10 +1820,6 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
         if closed then return end
         closed = true
         emotesDarkStopModalBorderAnimation(borderAnimation)
-        pcall(function() keyFloatTween:Cancel() end)
-        pcall(function() keySwingTween:Cancel() end)
-        pcall(function() badgeGlowTween:Cancel() end)
-        for _, twinkle in ipairs(sparkleTweens) do pcall(function() twinkle:Cancel() end) end
         if inputConnection then inputConnection:Disconnect() end
         if sharedEnv and sharedEnv.EmotesDarkCreditsInputConnection == inputConnection then
             sharedEnv.EmotesDarkCreditsInputConnection = nil
@@ -1839,6 +1836,7 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     end
 
     okButton.MouseButton1Click:Connect(closeCredits)
+    okButton.Activated:Connect(closeCredits)
     inputConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
         if not gameProcessed and input.KeyCode == Enum.KeyCode.Escape then
             closeCredits()
@@ -2163,10 +2161,6 @@ function showUpdateInfoWindow()
         end
         closed = true
         emotesDarkStopModalBorderAnimation(borderAnimation)
-        pcall(function() keyFloatTween:Cancel() end)
-        pcall(function() keySwingTween:Cancel() end)
-        pcall(function() badgeGlowTween:Cancel() end)
-        for _, twinkle in ipairs(sparkleTweens) do pcall(function() twinkle:Cancel() end) end
         if inputConnection then inputConnection:Disconnect() end
         if sharedEnv and sharedEnv.EmotesDarkUpdateInfoInputConnection == inputConnection then
             sharedEnv.EmotesDarkUpdateInfoInputConnection = nil
@@ -2860,7 +2854,6 @@ local function emotesDarkWaitForKey()
                 status.TextColor3 = Color3.fromRGB(90, 230, 150)
                 status.Text = text.unlocked .. " " .. text.remaining .. emotesDarkFormatRemaining(result.remainingSeconds)
                 unlockButton.Text = "✓ " .. text.unlocked
-                keySwingTween:Cancel()
                 TweenService:Create(keyIcon, TweenInfo.new(0.65, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
                     Rotation = 342,
                 }):Play()
@@ -3128,10 +3121,6 @@ end
         gui.Destroying:Connect(function()
             for _, borderAnimation in ipairs(loadingBorderAnimations) do
                 emotesDarkStopModalBorderAnimation(borderAnimation)
-        pcall(function() keyFloatTween:Cancel() end)
-        pcall(function() keySwingTween:Cancel() end)
-        pcall(function() badgeGlowTween:Cancel() end)
-        for _, twinkle in ipairs(sparkleTweens) do pcall(function() twinkle:Cancel() end) end
             end
             if loadingMusic then
                 pcall(function()
