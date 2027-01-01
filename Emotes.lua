@@ -1819,6 +1819,10 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
         if closed then return end
         closed = true
         emotesDarkStopModalBorderAnimation(borderAnimation)
+        pcall(function() keyFloatTween:Cancel() end)
+        pcall(function() keySwingTween:Cancel() end)
+        pcall(function() badgeGlowTween:Cancel() end)
+        for _, twinkle in ipairs(sparkleTweens) do pcall(function() twinkle:Cancel() end) end
         if inputConnection then inputConnection:Disconnect() end
         if sharedEnv and sharedEnv.EmotesDarkCreditsInputConnection == inputConnection then
             sharedEnv.EmotesDarkCreditsInputConnection = nil
@@ -2159,6 +2163,10 @@ function showUpdateInfoWindow()
         end
         closed = true
         emotesDarkStopModalBorderAnimation(borderAnimation)
+        pcall(function() keyFloatTween:Cancel() end)
+        pcall(function() keySwingTween:Cancel() end)
+        pcall(function() badgeGlowTween:Cancel() end)
+        for _, twinkle in ipairs(sparkleTweens) do pcall(function() twinkle:Cancel() end) end
         if inputConnection then inputConnection:Disconnect() end
         if sharedEnv and sharedEnv.EmotesDarkUpdateInfoInputConnection == inputConnection then
             sharedEnv.EmotesDarkUpdateInfoInputConnection = nil
@@ -2376,7 +2384,7 @@ local function emotesDarkWaitForKey()
     local language = tostring(emotesDarkDetectLanguage() or "pt"):lower():match("^([a-z]+)") or "pt"
     local texts = {
         pt = {
-            title = "Emote Dark", subtitle = "Acesso com key de 24 horas",
+            title = "Emote Dark", subtitle = "Acesso com key de 24 horas", hello = "Olá, %s!", theme = "Tema: %s",
             placeholder = "Cole sua key aqui", unlock = "Desbloquear",
             getKey = "Pegar key", paste = "Colar", checking = "Verificando sua key...",
             copied = "Link do site copiado! Pegue sua key e volte aqui.",
@@ -2386,7 +2394,7 @@ local function emotesDarkWaitForKey()
             hint = "Sem key? Toque em Pegar key, complete as etapas no site e cole a key aqui.",
         },
         en = {
-            title = "Emote Dark", subtitle = "24-hour key access",
+            title = "Emote Dark", subtitle = "24-hour key access", hello = "Hello, %s!", theme = "Theme: %s",
             placeholder = "Paste your key here", unlock = "Unlock",
             getKey = "Get key", paste = "Paste", checking = "Checking your key...",
             copied = "Website link copied! Get your key and come back here.",
@@ -2396,7 +2404,7 @@ local function emotesDarkWaitForKey()
             hint = "No key? Tap Get key, complete the steps on the website and paste the key here.",
         },
         es = {
-            title = "Emote Dark", subtitle = "Acceso con key de 24 horas",
+            title = "Emote Dark", subtitle = "Acceso con key de 24 horas", hello = "¡Hola, %s!", theme = "Tema: %s",
             placeholder = "Pega tu key aquí", unlock = "Desbloquear",
             getKey = "Obtener key", paste = "Pegar", checking = "Verificando tu key...",
             copied = "¡Enlace copiado! Obtén tu key y vuelve aquí.",
@@ -2435,7 +2443,7 @@ local function emotesDarkWaitForKey()
     card.Name = "KeyCard"
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.Position = UDim2.fromScale(0.5, 0.5)
-    card.Size = UDim2.fromOffset(360, 392)
+    card.Size = UDim2.fromOffset(360, 470)
     card.BackgroundColor3 = palette.background
     card.BorderSizePixel = 0
     card.Active = true
@@ -2460,7 +2468,7 @@ local function emotesDarkWaitForKey()
         local camera = workspace.CurrentCamera
         if camera and camera.ViewportSize.X > 0 then viewport = camera.ViewportSize end
         if viewport.X <= 0 or viewport.Y <= 0 then return end
-        scale.Scale = math.min(1, (viewport.X - 24) / 360, (viewport.Y - 24) / 392)
+        scale.Scale = math.min(1, (viewport.X - 24) / 360, (viewport.Y - 24) / 470)
     end
     fitCard()
     task.defer(fitCard)
@@ -2486,16 +2494,196 @@ local function emotesDarkWaitForKey()
         return label
     end
 
-    local icon = makeLabel("Icon", "🔑", UDim2.fromOffset(0, 18), UDim2.new(1, 0, 0, 42), 34, palette.text, true)
-    icon.TextXAlignment = Enum.TextXAlignment.Center
-    local title = makeLabel("Title", text.title, UDim2.fromOffset(24, 62), UDim2.new(1, -48, 0, 34), 28, palette.text, true)
+    -- Decorative theme sparkles (drawn shapes, no emoji).
+    local sparkleTweens = {}
+    for sparkleIndex = 1, 14 do
+        local sparkle = Instance.new("Frame")
+        sparkle.Name = "ThemeSparkle" .. sparkleIndex
+        local sparkleSize = math.random(3, 6)
+        sparkle.AnchorPoint = Vector2.new(0.5, 0.5)
+        sparkle.Position = UDim2.fromOffset(math.random(18, 342), math.random(16, 430))
+        sparkle.Size = UDim2.fromOffset(sparkleSize, sparkleSize)
+        sparkle.Rotation = 45
+        sparkle.BackgroundColor3 = sparkleIndex % 3 == 0 and palette.text or palette.accent
+        sparkle.BackgroundTransparency = math.random(45, 80) / 100
+        sparkle.BorderSizePixel = 0
+        sparkle.ZIndex = 1
+        sparkle.Parent = card
+        local twinkle = TweenService:Create(sparkle, TweenInfo.new(math.random(12, 24) / 10, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+            BackgroundTransparency = 0.12,
+            Rotation = 135,
+        })
+        twinkle:Play()
+        table.insert(sparkleTweens, twinkle)
+    end
+
+    -- Drawn key icon: badge, ring, stem, teeth and shine.
+    local keyBadge = Instance.new("Frame")
+    keyBadge.Name = "KeyBadge"
+    keyBadge.AnchorPoint = Vector2.new(0.5, 0)
+    keyBadge.Position = UDim2.new(0.5, 0, 0, 16)
+    keyBadge.Size = UDim2.fromOffset(78, 78)
+    keyBadge.BackgroundColor3 = palette.surface
+    keyBadge.BorderSizePixel = 0
+    keyBadge.ZIndex = 3
+    keyBadge.Parent = card
+    local badgeCorner = Instance.new("UICorner")
+    badgeCorner.CornerRadius = UDim.new(0, 24)
+    badgeCorner.Parent = keyBadge
+    local badgeStroke = Instance.new("UIStroke")
+    badgeStroke.Color = palette.accent
+    badgeStroke.Thickness = 2
+    badgeStroke.Transparency = 0.18
+    badgeStroke.Parent = keyBadge
+    local badgeGradient = Instance.new("UIGradient")
+    badgeGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, palette.surface),
+        ColorSequenceKeypoint.new(1, palette.background),
+    })
+    badgeGradient.Rotation = 45
+    badgeGradient.Parent = keyBadge
+
+    local keyIcon = Instance.new("Frame")
+    keyIcon.Name = "DrawnKeyIcon"
+    keyIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+    keyIcon.Position = UDim2.fromScale(0.5, 0.5)
+    keyIcon.Size = UDim2.fromOffset(58, 58)
+    keyIcon.BackgroundTransparency = 1
+    keyIcon.Rotation = -18
+    keyIcon.ZIndex = 4
+    keyIcon.Parent = keyBadge
+
+    local keyColor = palette.name == "Default" and Color3.fromRGB(110, 190, 255) or palette.accent
+    local keyRing = Instance.new("Frame")
+    keyRing.Name = "KeyRing"
+    keyRing.AnchorPoint = Vector2.new(0.5, 0.5)
+    keyRing.Position = UDim2.fromOffset(19, 29)
+    keyRing.Size = UDim2.fromOffset(27, 27)
+    keyRing.BackgroundTransparency = 1
+    keyRing.BorderSizePixel = 0
+    keyRing.ZIndex = 5
+    keyRing.Parent = keyIcon
+    local ringCorner = Instance.new("UICorner")
+    ringCorner.CornerRadius = UDim.new(1, 0)
+    ringCorner.Parent = keyRing
+    local ringStroke = Instance.new("UIStroke")
+    ringStroke.Color = keyColor
+    ringStroke.Thickness = 6
+    ringStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    ringStroke.Parent = keyRing
+
+    local function keyPart(name, position, size)
+        local part = Instance.new("Frame")
+        part.Name = name
+        part.AnchorPoint = Vector2.new(0, 0.5)
+        part.Position = position
+        part.Size = size
+        part.BackgroundColor3 = keyColor
+        part.BorderSizePixel = 0
+        part.ZIndex = 5
+        part.Parent = keyIcon
+        local partCorner = Instance.new("UICorner")
+        partCorner.CornerRadius = UDim.new(0, 3)
+        partCorner.Parent = part
+        return part
+    end
+    keyPart("KeyStem", UDim2.fromOffset(29, 29), UDim2.fromOffset(27, 7))
+    keyPart("KeyToothOne", UDim2.fromOffset(43, 36), UDim2.fromOffset(6, 11))
+    keyPart("KeyToothTwo", UDim2.fromOffset(52, 36), UDim2.fromOffset(6, 14))
+    local keyShine = Instance.new("Frame")
+    keyShine.Name = "KeyShine"
+    keyShine.AnchorPoint = Vector2.new(0.5, 0.5)
+    keyShine.Position = UDim2.fromOffset(12, 20)
+    keyShine.Size = UDim2.fromOffset(6, 6)
+    keyShine.BackgroundColor3 = Color3.new(1, 1, 1)
+    keyShine.BackgroundTransparency = 0.18
+    keyShine.BorderSizePixel = 0
+    keyShine.ZIndex = 6
+    keyShine.Parent = keyIcon
+    local shineCorner = Instance.new("UICorner")
+    shineCorner.CornerRadius = UDim.new(1, 0)
+    shineCorner.Parent = keyShine
+
+    local keyFloatTween = TweenService:Create(keyBadge, TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+        Position = UDim2.new(0.5, 0, 0, 10),
+    })
+    keyFloatTween:Play()
+    local keySwingTween = TweenService:Create(keyIcon, TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+        Rotation = -7,
+    })
+    keySwingTween:Play()
+    local badgeGlowTween = TweenService:Create(badgeStroke, TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+        Transparency = 0.62,
+        Thickness = 3,
+    })
+    badgeGlowTween:Play()
+
+    local title = makeLabel("Title", text.title, UDim2.fromOffset(24, 102), UDim2.new(1, -48, 0, 34), 28, palette.text, true)
     title.TextXAlignment = Enum.TextXAlignment.Center
-    local subtitle = makeLabel("Subtitle", text.subtitle, UDim2.fromOffset(24, 96), UDim2.new(1, -48, 0, 24), 15, palette.dimText, false)
+    title.ZIndex = 3
+    local subtitle = makeLabel("Subtitle", text.subtitle, UDim2.fromOffset(24, 136), UDim2.new(1, -48, 0, 22), 14, palette.dimText, false)
     subtitle.TextXAlignment = Enum.TextXAlignment.Center
+    subtitle.ZIndex = 3
+
+    local profile = Instance.new("Frame")
+    profile.Name = "PlayerProfile"
+    profile.Position = UDim2.fromOffset(24, 164)
+    profile.Size = UDim2.new(1, -48, 0, 52)
+    profile.BackgroundColor3 = palette.surface
+    profile.BackgroundTransparency = 0.18
+    profile.BorderSizePixel = 0
+    profile.ZIndex = 3
+    profile.Parent = card
+    local profileCorner = Instance.new("UICorner")
+    profileCorner.CornerRadius = UDim.new(0, 15)
+    profileCorner.Parent = profile
+    local profileStroke = Instance.new("UIStroke")
+    profileStroke.Color = palette.accent
+    profileStroke.Thickness = 1
+    profileStroke.Transparency = 0.55
+    profileStroke.Parent = profile
+    local avatar = Instance.new("ImageLabel")
+    avatar.Name = "Avatar"
+    avatar.Position = UDim2.fromOffset(7, 6)
+    avatar.Size = UDim2.fromOffset(40, 40)
+    avatar.BackgroundColor3 = palette.input or palette.background
+    avatar.BorderSizePixel = 0
+    avatar.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(player.UserId) .. "&w=100&h=100"
+    avatar.ZIndex = 4
+    avatar.Parent = profile
+    local avatarCorner = Instance.new("UICorner")
+    avatarCorner.CornerRadius = UDim.new(1, 0)
+    avatarCorner.Parent = avatar
+    local hello = Instance.new("TextLabel")
+    hello.Name = "Hello"
+    hello.Position = UDim2.fromOffset(58, 5)
+    hello.Size = UDim2.new(1, -68, 0, 22)
+    hello.BackgroundTransparency = 1
+    hello.Text = string.format(text.hello, player.DisplayName ~= "" and player.DisplayName or player.Name)
+    hello.TextColor3 = palette.text
+    hello.TextSize = 16
+    hello.Font = Enum.Font.GothamBold
+    hello.TextXAlignment = Enum.TextXAlignment.Left
+    hello.TextTruncate = Enum.TextTruncate.AtEnd
+    hello.ZIndex = 4
+    hello.Parent = profile
+    local profileInfo = Instance.new("TextLabel")
+    profileInfo.Name = "ProfileInfo"
+    profileInfo.Position = UDim2.fromOffset(58, 27)
+    profileInfo.Size = UDim2.new(1, -68, 0, 18)
+    profileInfo.BackgroundTransparency = 1
+    profileInfo.Text = "@" .. player.Name .. "  •  " .. string.format(text.theme, palette.name or "Default")
+    profileInfo.TextColor3 = palette.dimText
+    profileInfo.TextSize = 12
+    profileInfo.Font = Enum.Font.Gotham
+    profileInfo.TextXAlignment = Enum.TextXAlignment.Left
+    profileInfo.TextTruncate = Enum.TextTruncate.AtEnd
+    profileInfo.ZIndex = 4
+    profileInfo.Parent = profile
 
     local input = Instance.new("TextBox")
     input.Name = "KeyInput"
-    input.Position = UDim2.fromOffset(24, 136)
+    input.Position = UDim2.fromOffset(24, 230)
     input.Size = UDim2.new(1, -48, 0, 48)
     input.BackgroundColor3 = palette.input or palette.surface
     input.BorderSizePixel = 0
@@ -2506,6 +2694,7 @@ local function emotesDarkWaitForKey()
     input.TextColor3 = palette.text
     input.TextSize = 16
     input.Font = Enum.Font.GothamBold
+    input.ZIndex = 3
     input.Parent = card
     local inputCorner = Instance.new("UICorner")
     inputCorner.CornerRadius = UDim.new(0, 13)
@@ -2516,7 +2705,7 @@ local function emotesDarkWaitForKey()
     inputStroke.Transparency = 0.35
     inputStroke.Parent = input
 
-    local status = makeLabel("Status", "", UDim2.fromOffset(24, 190), UDim2.new(1, -48, 0, 38), 13, palette.dimText, false)
+    local status = makeLabel("Status", "", UDim2.fromOffset(24, 284), UDim2.new(1, -48, 0, 38), 13, palette.dimText, false)
     status.TextXAlignment = Enum.TextXAlignment.Center
     status.TextYAlignment = Enum.TextYAlignment.Top
 
@@ -2532,6 +2721,7 @@ local function emotesDarkWaitForKey()
         if primary and palette.name == "Default" then button.TextColor3 = palette.text end
         button.TextSize = 16
         button.Font = Enum.Font.GothamBold
+        button.ZIndex = 3
         button.AutoButtonColor = true
         button.Parent = card
         local corner = Instance.new("UICorner")
@@ -2542,14 +2732,49 @@ local function emotesDarkWaitForKey()
         stroke.Thickness = 1
         stroke.Transparency = primary and 0.15 or 0.45
         stroke.Parent = button
+        emotesDarkAddContinueButtonAnimation(button, stroke)
         return button
     end
 
-    local unlockButton = makeButton("Unlock", text.unlock, UDim2.fromOffset(24, 232), UDim2.new(1, -48, 0, 50), true)
-    local getKeyButton = makeButton("GetKey", text.getKey, UDim2.fromOffset(24, 294), UDim2.new(0.5, -30, 0, 44), false)
-    local pasteButton = makeButton("Paste", text.paste, UDim2.new(0.5, 6, 0, 294), UDim2.new(0.5, -30, 0, 44), false)
-    local hint = makeLabel("Hint", text.hint, UDim2.fromOffset(24, 346), UDim2.new(1, -48, 0, 38), 12, palette.dimText, false)
+    local unlockButton = makeButton("Unlock", text.unlock, UDim2.fromOffset(24, 324), UDim2.new(1, -48, 0, 50), true)
+    local getKeyButton = makeButton("GetKey", text.getKey, UDim2.fromOffset(24, 384), UDim2.new(0.5, -30, 0, 44), false)
+    local pasteButton = makeButton("Paste", text.paste, UDim2.new(0.5, 6, 0, 384), UDim2.new(0.5, -30, 0, 44), false)
+    local hint = makeLabel("Hint", text.hint, UDim2.fromOffset(24, 432), UDim2.new(1, -48, 0, 38), 12, palette.dimText, false)
     hint.TextXAlignment = Enum.TextXAlignment.Center
+    hint.ZIndex = 3
+    status.ZIndex = 3
+
+    scrim.BackgroundTransparency = 1
+    card.Position = UDim2.fromScale(0.5, 0.56)
+    TweenService:Create(scrim, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        BackgroundTransparency = 0.28,
+    }):Play()
+    TweenService:Create(card, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Position = UDim2.fromScale(0.5, 0.5),
+    }):Play()
+
+    input.Focused:Connect(function()
+        TweenService:Create(inputStroke, TweenInfo.new(0.18), { Thickness = 2, Transparency = 0 }):Play()
+    end)
+    input.FocusLost:Connect(function()
+        TweenService:Create(inputStroke, TweenInfo.new(0.18), { Thickness = 1, Transparency = 0.35 }):Play()
+        if input.Text ~= "" then input.Text = emotesDarkNormalizeKey(input.Text) end
+    end)
+
+    local shaking = false
+    local function shakeCard()
+        if shaking then return end
+        shaking = true
+        task.spawn(function()
+            for _, offset in ipairs({-9, 8, -6, 4, 0}) do
+                TweenService:Create(card, TweenInfo.new(0.055), {
+                    Position = UDim2.new(0.5, offset, 0.5, 0),
+                }):Play()
+                task.wait(0.06)
+            end
+            shaking = false
+        end)
+    end
 
     local closeButton = Instance.new("TextButton")
     closeButton.Name = "Close"
@@ -2576,6 +2801,10 @@ local function emotesDarkWaitForKey()
             pcall(function() connection:Disconnect() end)
         end
         emotesDarkStopModalBorderAnimation(borderAnimation)
+        pcall(function() keyFloatTween:Cancel() end)
+        pcall(function() keySwingTween:Cancel() end)
+        pcall(function() badgeGlowTween:Cancel() end)
+        for _, twinkle in ipairs(sparkleTweens) do pcall(function() twinkle:Cancel() end) end
         if gui.Parent then gui:Destroy() end
     end
 
@@ -2606,6 +2835,7 @@ local function emotesDarkWaitForKey()
         end
         status.TextColor3 = Color3.fromRGB(255, 120, 120)
         status.Text = text.pasteUnavailable
+        shakeCard()
     end)
 
     unlockButton.Activated:Connect(function()
@@ -2614,6 +2844,7 @@ local function emotesDarkWaitForKey()
         if key == "" then
             status.TextColor3 = Color3.fromRGB(255, 120, 120)
             status.Text = text.empty
+            shakeCard()
             return
         end
         checking = true
@@ -2629,6 +2860,14 @@ local function emotesDarkWaitForKey()
                 status.TextColor3 = Color3.fromRGB(90, 230, 150)
                 status.Text = text.unlocked .. " " .. text.remaining .. emotesDarkFormatRemaining(result.remainingSeconds)
                 unlockButton.Text = "✓ " .. text.unlocked
+                keySwingTween:Cancel()
+                TweenService:Create(keyIcon, TweenInfo.new(0.65, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                    Rotation = 342,
+                }):Play()
+                TweenService:Create(keyBadge, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                    Size = UDim2.fromOffset(88, 88),
+                }):Play()
+                badgeStroke.Color = Color3.fromRGB(90, 230, 150)
                 task.wait(1.1)
                 unlocked = true
                 finished = true
@@ -2637,6 +2876,7 @@ local function emotesDarkWaitForKey()
                 unlockButton.Active = true
                 status.TextColor3 = Color3.fromRGB(255, 120, 120)
                 status.Text = networkError or (result and result.error) or text.invalid
+                shakeCard()
             end
         end)
     end)
@@ -2888,6 +3128,10 @@ end
         gui.Destroying:Connect(function()
             for _, borderAnimation in ipairs(loadingBorderAnimations) do
                 emotesDarkStopModalBorderAnimation(borderAnimation)
+        pcall(function() keyFloatTween:Cancel() end)
+        pcall(function() keySwingTween:Cancel() end)
+        pcall(function() badgeGlowTween:Cancel() end)
+        for _, twinkle in ipairs(sparkleTweens) do pcall(function() twinkle:Cancel() end) end
             end
             if loadingMusic then
                 pcall(function()
