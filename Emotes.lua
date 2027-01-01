@@ -2520,7 +2520,7 @@ local function emotesDarkWaitForKey()
         table.insert(sparkleTweens, twinkle)
     end
 
-    -- Drawn key icon: badge, ring, stem, teeth and shine.
+    -- Key icon image inside an animated badge.
     local keyBadge = Instance.new("Frame")
     keyBadge.Name = "KeyBadge"
     keyBadge.AnchorPoint = Vector2.new(0.5, 0)
@@ -2546,73 +2546,73 @@ local function emotesDarkWaitForKey()
     badgeGradient.Rotation = 45
     badgeGradient.Parent = keyBadge
 
-    local keyIcon = Instance.new("Frame")
-    keyIcon.Name = "DrawnKeyIcon"
+    local keyColor = palette.name == "Default" and Color3.fromRGB(110, 190, 255) or palette.accent
+    local keyIcon = Instance.new("ImageLabel")
+    keyIcon.Name = "KeyIconImage"
     keyIcon.AnchorPoint = Vector2.new(0.5, 0.5)
     keyIcon.Position = UDim2.fromScale(0.5, 0.5)
-    keyIcon.Size = UDim2.fromOffset(58, 58)
+    keyIcon.Size = UDim2.fromOffset(66, 66)
     keyIcon.BackgroundTransparency = 1
-    keyIcon.Rotation = -18
-    keyIcon.ZIndex = 4
+    keyIcon.BorderSizePixel = 0
+    keyIcon.ImageColor3 = keyColor
+    keyIcon.ScaleType = Enum.ScaleType.Fit
+    keyIcon.Rotation = -4
+    keyIcon.ZIndex = 5
     keyIcon.Parent = keyBadge
-
-    local keyColor = palette.name == "Default" and Color3.fromRGB(110, 190, 255) or palette.accent
-    local keyRing = Instance.new("Frame")
-    keyRing.Name = "KeyRing"
-    keyRing.AnchorPoint = Vector2.new(0.5, 0.5)
-    keyRing.Position = UDim2.fromOffset(19, 29)
-    keyRing.Size = UDim2.fromOffset(27, 27)
-    keyRing.BackgroundTransparency = 1
-    keyRing.BorderSizePixel = 0
-    keyRing.ZIndex = 5
-    keyRing.Parent = keyIcon
-    local ringCorner = Instance.new("UICorner")
-    ringCorner.CornerRadius = UDim.new(1, 0)
-    ringCorner.Parent = keyRing
-    local ringStroke = Instance.new("UIStroke")
-    ringStroke.Color = keyColor
-    ringStroke.Thickness = 6
-    ringStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-    ringStroke.Parent = keyRing
-
-    local function keyPart(name, position, size)
-        local part = Instance.new("Frame")
-        part.Name = name
-        part.AnchorPoint = Vector2.new(0, 0.5)
-        part.Position = position
-        part.Size = size
-        part.BackgroundColor3 = keyColor
-        part.BorderSizePixel = 0
-        part.ZIndex = 5
-        part.Parent = keyIcon
-        local partCorner = Instance.new("UICorner")
-        partCorner.CornerRadius = UDim.new(0, 3)
-        partCorner.Parent = part
-        return part
-    end
-    keyPart("KeyStem", UDim2.fromOffset(29, 29), UDim2.fromOffset(27, 7))
-    keyPart("KeyToothOne", UDim2.fromOffset(43, 36), UDim2.fromOffset(6, 11))
-    keyPart("KeyToothTwo", UDim2.fromOffset(52, 36), UDim2.fromOffset(6, 14))
-    local keyShine = Instance.new("Frame")
-    keyShine.Name = "KeyShine"
-    keyShine.AnchorPoint = Vector2.new(0.5, 0.5)
-    keyShine.Position = UDim2.fromOffset(12, 20)
-    keyShine.Size = UDim2.fromOffset(6, 6)
-    keyShine.BackgroundColor3 = Color3.new(1, 1, 1)
-    keyShine.BackgroundTransparency = 0.18
-    keyShine.BorderSizePixel = 0
-    keyShine.ZIndex = 6
-    keyShine.Parent = keyIcon
-    local shineCorner = Instance.new("UICorner")
-    shineCorner.CornerRadius = UDim.new(1, 0)
-    shineCorner.Parent = keyShine
+    task.spawn(function()
+        local customFn = getcustomasset or getsynasset
+        if type(customFn) ~= "function" then return end
+        local path = "dark/Assets/key-icon.png"
+        local function registerLocalAsset()
+            local ok, asset = pcall(customFn, path)
+            if ok and asset and asset ~= "" then return asset end
+            return nil
+        end
+        if type(isfile) == "function" then
+            local okFile, exists = pcall(isfile, path)
+            if okFile and exists then
+                local cached = registerLocalAsset()
+                if cached then keyIcon.Image = cached; return end
+            end
+        end
+        local url = "https://emote-dark-keys.mateus-emote-dark.workers.dev/key-icon.png"
+        local body
+        local requestFn = emotesDarkGetRequest()
+        if type(requestFn) == "function" then
+            local okRequest, response = pcall(function()
+                return requestFn({ Url = url, Method = "GET", Headers = { ["Accept"] = "image/png" } })
+            end)
+            if okRequest and response then
+                local status = tonumber(response.StatusCode or response.Status or response.status_code)
+                local responseBody = response.Body or response.body
+                if (not status or status == 200) and type(responseBody) == "string" and responseBody:sub(2, 4) == "PNG" then
+                    body = responseBody
+                end
+            end
+        end
+        if not body then
+            local okGet, responseBody = pcall(function() return game:HttpGet(url) end)
+            if okGet and type(responseBody) == "string" and responseBody:sub(2, 4) == "PNG" then body = responseBody end
+        end
+        if not body or type(writefile) ~= "function" then return end
+        pcall(function()
+            if type(makefolder) == "function" then
+                if not isfolder("dark") then makefolder("dark") end
+                if not isfolder("dark/Assets") then makefolder("dark/Assets") end
+            end
+        end)
+        local okWrite = pcall(writefile, path, body)
+        if not okWrite then return end
+        local asset = registerLocalAsset()
+        if asset and keyIcon.Parent then keyIcon.Image = asset end
+    end)
 
     local keyFloatTween = TweenService:Create(keyBadge, TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
         Position = UDim2.new(0.5, 0, 0, 10),
     })
     keyFloatTween:Play()
     local keySwingTween = TweenService:Create(keyIcon, TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
-        Rotation = -7,
+        Rotation = 4,
     })
     keySwingTween:Play()
     local badgeGlowTween = TweenService:Create(badgeStroke, TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
