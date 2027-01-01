@@ -2270,6 +2270,390 @@ end
 
 emotesDarkStartTargetDuplicateNotificationWatcher();
 
+-- Emote Dark key system (Emote-dark-2 only)
+local EMOTES_DARK_KEY_SITE = "https://emote-dark-keys.mateus-emote-dark.workers.dev/"
+local EMOTES_DARK_KEY_API = "https://emote-dark-keys.mateus-emote-dark.workers.dev/api/validate"
+local EMOTES_DARK_KEY_OWNER = "Herobrineadmin2002"
+local EMOTES_DARK_KEY_PATH = "dark/EmoteKey.json"
+
+local function emotesDarkNormalizeKey(value)
+    return tostring(value or ""):gsub("%s+", ""):upper()
+end
+
+local function emotesDarkReadSavedKey()
+    if type(isfile) ~= "function" or type(readfile) ~= "function" then return nil end
+    local ok, exists = pcall(isfile, EMOTES_DARK_KEY_PATH)
+    if not ok or not exists then return nil end
+    local readOk, raw = pcall(readfile, EMOTES_DARK_KEY_PATH)
+    if not readOk or type(raw) ~= "string" or raw == "" then return nil end
+    local decodeOk, decoded = pcall(function()
+        return game:GetService("HttpService"):JSONDecode(raw)
+    end)
+    if decodeOk and type(decoded) == "table" then return decoded end
+    return nil
+end
+
+local function emotesDarkSaveKey(key, expiresAt, userId)
+    if type(writefile) ~= "function" then return end
+    pcall(function()
+        if type(isfolder) == "function" and type(makefolder) == "function" and not isfolder("dark") then
+            makefolder("dark")
+        end
+        writefile(EMOTES_DARK_KEY_PATH, game:GetService("HttpService"):JSONEncode({
+            key = key,
+            expiresAt = expiresAt,
+            userId = userId,
+        }))
+    end)
+end
+
+local function emotesDarkValidateKeyOnline(key, player)
+    local requestFn = emotesDarkGetRequest()
+    if type(requestFn) ~= "function" then
+        return nil, "Seu executor não liberou a internet pro script validar a key."
+    end
+    local body = game:GetService("HttpService"):JSONEncode({
+        key = key,
+        userId = player.UserId,
+        username = player.Name,
+    })
+    local ok, response = pcall(function()
+        return requestFn({
+            Url = EMOTES_DARK_KEY_API,
+            Method = "POST",
+            Headers = { ["Content-Type"] = "application/json" },
+            Body = body,
+        })
+    end)
+    if not ok or type(response) ~= "table" then
+        return nil, "Não consegui falar com o servidor de keys. Confira sua internet e tente de novo."
+    end
+    local status = tonumber(response.StatusCode or response.Status or response.statusCode)
+    local responseBody = emotesDarkResponseBody(response)
+    if status and (status < 200 or status >= 300) then
+        return nil, "O servidor de keys respondeu com erro. Tente de novo em instantes."
+    end
+    if type(responseBody) ~= "string" or responseBody == "" then
+        return nil, "O servidor de keys não respondeu. Tente de novo."
+    end
+    local decodeOk, decoded = pcall(function()
+        return game:GetService("HttpService"):JSONDecode(responseBody)
+    end)
+    if not decodeOk or type(decoded) ~= "table" then
+        return nil, "Resposta inválida do servidor de keys."
+    end
+    return decoded, nil
+end
+
+local function emotesDarkFormatRemaining(seconds)
+    seconds = math.max(0, math.floor(tonumber(seconds) or 0))
+    local hours = math.floor(seconds / 3600)
+    local minutes = math.floor((seconds % 3600) / 60)
+    local secs = seconds % 60
+    return string.format("%02d:%02d:%02d", hours, minutes, secs)
+end
+
+local function emotesDarkWaitForKey()
+    local player = game:GetService("Players").LocalPlayer
+    if not player then return false end
+    if player.Name == EMOTES_DARK_KEY_OWNER then return true end
+
+    local saved = emotesDarkReadSavedKey()
+    if saved and type(saved.key) == "string" and saved.key ~= "" then
+        local savedKey = emotesDarkNormalizeKey(saved.key)
+        local result, networkError = emotesDarkValidateKeyOnline(savedKey, player)
+        if result and result.valid then
+            emotesDarkSaveKey(savedKey, result.expiresAt, player.UserId)
+            return true
+        end
+        if networkError and tonumber(saved.expiresAt) and tonumber(saved.expiresAt) > os.time()
+            and tonumber(saved.userId) == player.UserId then
+            return true
+        end
+    end
+
+    local palette = emotesDarkGetStartupModalPalette()
+    local language = tostring(emotesDarkDetectLanguage() or "pt"):lower():match("^([a-z]+)") or "pt"
+    local texts = {
+        pt = {
+            title = "Emote Dark", subtitle = "Acesso com key de 24 horas",
+            placeholder = "Cole sua key aqui", unlock = "Desbloquear",
+            getKey = "Pegar key", paste = "Colar", checking = "Verificando sua key...",
+            copied = "Link do site copiado! Pegue sua key e volte aqui.",
+            pasteUnavailable = "Seu executor não deixa colar automático. Cole manualmente no campo.",
+            empty = "Cole uma key primeiro.", unlocked = "Desbloqueado!",
+            remaining = "Tempo restante: ", invalid = "Key inválida ou expirada.",
+            hint = "Sem key? Toque em Pegar key, complete as etapas no site e cole a key aqui.",
+        },
+        en = {
+            title = "Emote Dark", subtitle = "24-hour key access",
+            placeholder = "Paste your key here", unlock = "Unlock",
+            getKey = "Get key", paste = "Paste", checking = "Checking your key...",
+            copied = "Website link copied! Get your key and come back here.",
+            pasteUnavailable = "Your executor does not allow automatic paste. Paste it manually.",
+            empty = "Paste a key first.", unlocked = "Unlocked!",
+            remaining = "Time remaining: ", invalid = "Invalid or expired key.",
+            hint = "No key? Tap Get key, complete the steps on the website and paste the key here.",
+        },
+        es = {
+            title = "Emote Dark", subtitle = "Acceso con key de 24 horas",
+            placeholder = "Pega tu key aquí", unlock = "Desbloquear",
+            getKey = "Obtener key", paste = "Pegar", checking = "Verificando tu key...",
+            copied = "¡Enlace copiado! Obtén tu key y vuelve aquí.",
+            pasteUnavailable = "Tu executor no permite pegar automático. Pégala manualmente.",
+            empty = "Pega una key primero.", unlocked = "¡Desbloqueado!",
+            remaining = "Tiempo restante: ", invalid = "Key inválida o expirada.",
+            hint = "¿Sin key? Toca Obtener key, completa los pasos en el sitio y pega la key aquí.",
+        },
+    }
+    local text = texts[language] or texts.pt
+
+    local oldGui = CoreGui:FindFirstChild("EmotesDarkKeyWindow")
+    if oldGui then oldGui:Destroy() end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "EmotesDarkKeyWindow"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.DisplayOrder = 1000
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    local parentOk = pcall(function() gui.Parent = CoreGui end)
+    if not parentOk then
+        gui.Parent = player:WaitForChild("PlayerGui")
+    end
+
+    local scrim = Instance.new("Frame")
+    scrim.Name = "Scrim"
+    scrim.Size = UDim2.fromScale(1, 1)
+    scrim.BackgroundColor3 = palette.scrim or Color3.new(0, 0, 0)
+    scrim.BackgroundTransparency = 0.28
+    scrim.BorderSizePixel = 0
+    scrim.Active = true
+    scrim.Parent = gui
+
+    local card = Instance.new("Frame")
+    card.Name = "KeyCard"
+    card.AnchorPoint = Vector2.new(0.5, 0.5)
+    card.Position = UDim2.fromScale(0.5, 0.5)
+    card.Size = UDim2.fromOffset(360, 392)
+    card.BackgroundColor3 = palette.background
+    card.BorderSizePixel = 0
+    card.Active = true
+    card.Parent = gui
+
+    local cardCorner = Instance.new("UICorner")
+    cardCorner.CornerRadius = UDim.new(0, 20)
+    cardCorner.Parent = card
+
+    local cardStroke = Instance.new("UIStroke")
+    cardStroke.Color = palette.accent
+    cardStroke.Thickness = 2
+    cardStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    cardStroke.Parent = card
+    local borderAnimation = emotesDarkStartModalBorderAnimation(cardStroke, palette)
+
+    local scale = Instance.new("UIScale")
+    scale.Name = "ResponsiveScale"
+    scale.Parent = card
+    local function fitCard()
+        local viewport = gui.AbsoluteSize
+        local camera = workspace.CurrentCamera
+        if camera and camera.ViewportSize.X > 0 then viewport = camera.ViewportSize end
+        if viewport.X <= 0 or viewport.Y <= 0 then return end
+        scale.Scale = math.min(1, (viewport.X - 24) / 360, (viewport.Y - 24) / 392)
+    end
+    fitCard()
+    task.defer(fitCard)
+    local fitConnections = {
+        gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCard),
+    }
+    if workspace.CurrentCamera then
+        table.insert(fitConnections, workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitCard))
+    end
+
+    local function makeLabel(name, value, position, size, fontSize, color, bold)
+        local label = Instance.new("TextLabel")
+        label.Name = name
+        label.Position = position
+        label.Size = size
+        label.BackgroundTransparency = 1
+        label.Text = value
+        label.TextColor3 = color or palette.text
+        label.TextSize = fontSize
+        label.Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham
+        label.TextWrapped = true
+        label.Parent = card
+        return label
+    end
+
+    local icon = makeLabel("Icon", "🔑", UDim2.fromOffset(0, 18), UDim2.new(1, 0, 0, 42), 34, palette.text, true)
+    icon.TextXAlignment = Enum.TextXAlignment.Center
+    local title = makeLabel("Title", text.title, UDim2.fromOffset(24, 62), UDim2.new(1, -48, 0, 34), 28, palette.text, true)
+    title.TextXAlignment = Enum.TextXAlignment.Center
+    local subtitle = makeLabel("Subtitle", text.subtitle, UDim2.fromOffset(24, 96), UDim2.new(1, -48, 0, 24), 15, palette.dimText, false)
+    subtitle.TextXAlignment = Enum.TextXAlignment.Center
+
+    local input = Instance.new("TextBox")
+    input.Name = "KeyInput"
+    input.Position = UDim2.fromOffset(24, 136)
+    input.Size = UDim2.new(1, -48, 0, 48)
+    input.BackgroundColor3 = palette.input or palette.surface
+    input.BorderSizePixel = 0
+    input.ClearTextOnFocus = false
+    input.PlaceholderText = text.placeholder
+    input.PlaceholderColor3 = palette.dimText
+    input.Text = ""
+    input.TextColor3 = palette.text
+    input.TextSize = 16
+    input.Font = Enum.Font.GothamBold
+    input.Parent = card
+    local inputCorner = Instance.new("UICorner")
+    inputCorner.CornerRadius = UDim.new(0, 13)
+    inputCorner.Parent = input
+    local inputStroke = Instance.new("UIStroke")
+    inputStroke.Color = palette.accent
+    inputStroke.Thickness = 1
+    inputStroke.Transparency = 0.35
+    inputStroke.Parent = input
+
+    local status = makeLabel("Status", "", UDim2.fromOffset(24, 190), UDim2.new(1, -48, 0, 38), 13, palette.dimText, false)
+    status.TextXAlignment = Enum.TextXAlignment.Center
+    status.TextYAlignment = Enum.TextYAlignment.Top
+
+    local function makeButton(name, value, position, size, primary)
+        local button = Instance.new("TextButton")
+        button.Name = name
+        button.Position = position
+        button.Size = size
+        button.BackgroundColor3 = primary and palette.accent or palette.surface
+        button.BorderSizePixel = 0
+        button.Text = value
+        button.TextColor3 = primary and (palette.background) or palette.text
+        if primary and palette.name == "Default" then button.TextColor3 = palette.text end
+        button.TextSize = 16
+        button.Font = Enum.Font.GothamBold
+        button.AutoButtonColor = true
+        button.Parent = card
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 13)
+        corner.Parent = button
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = palette.accent
+        stroke.Thickness = 1
+        stroke.Transparency = primary and 0.15 or 0.45
+        stroke.Parent = button
+        return button
+    end
+
+    local unlockButton = makeButton("Unlock", text.unlock, UDim2.fromOffset(24, 232), UDim2.new(1, -48, 0, 50), true)
+    local getKeyButton = makeButton("GetKey", text.getKey, UDim2.fromOffset(24, 294), UDim2.new(0.5, -30, 0, 44), false)
+    local pasteButton = makeButton("Paste", text.paste, UDim2.new(0.5, 6, 0, 294), UDim2.new(0.5, -30, 0, 44), false)
+    local hint = makeLabel("Hint", text.hint, UDim2.fromOffset(24, 346), UDim2.new(1, -48, 0, 38), 12, palette.dimText, false)
+    hint.TextXAlignment = Enum.TextXAlignment.Center
+
+    local closeButton = Instance.new("TextButton")
+    closeButton.Name = "Close"
+    closeButton.AnchorPoint = Vector2.new(1, 0)
+    closeButton.Position = UDim2.new(1, -12, 0, 12)
+    closeButton.Size = UDim2.fromOffset(34, 34)
+    closeButton.BackgroundColor3 = palette.surface
+    closeButton.BorderSizePixel = 0
+    closeButton.Text = "×"
+    closeButton.TextColor3 = palette.text
+    closeButton.TextSize = 22
+    closeButton.Font = Enum.Font.GothamBold
+    closeButton.Parent = card
+    local closeCorner = Instance.new("UICorner")
+    closeCorner.CornerRadius = UDim.new(1, 0)
+    closeCorner.Parent = closeButton
+
+    local finished = false
+    local unlocked = false
+    local checking = false
+
+    local function cleanup()
+        for _, connection in ipairs(fitConnections) do
+            pcall(function() connection:Disconnect() end)
+        end
+        emotesDarkStopModalBorderAnimation(borderAnimation)
+        if gui.Parent then gui:Destroy() end
+    end
+
+    closeButton.Activated:Connect(function()
+        if checking then return end
+        unlocked = false
+        finished = true
+    end)
+
+    getKeyButton.Activated:Connect(function()
+        local copied = false
+        if type(setclipboard) == "function" then
+            copied = pcall(setclipboard, EMOTES_DARK_KEY_SITE)
+        end
+        status.TextColor3 = palette.dimText
+        status.Text = copied and text.copied or EMOTES_DARK_KEY_SITE
+    end)
+
+    pasteButton.Activated:Connect(function()
+        local clipboardFn = getclipboard
+        if type(clipboardFn) == "function" then
+            local ok, value = pcall(clipboardFn)
+            if ok and type(value) == "string" and value ~= "" then
+                input.Text = emotesDarkNormalizeKey(value)
+                status.Text = ""
+                return
+            end
+        end
+        status.TextColor3 = Color3.fromRGB(255, 120, 120)
+        status.Text = text.pasteUnavailable
+    end)
+
+    unlockButton.Activated:Connect(function()
+        if checking then return end
+        local key = emotesDarkNormalizeKey(input.Text)
+        if key == "" then
+            status.TextColor3 = Color3.fromRGB(255, 120, 120)
+            status.Text = text.empty
+            return
+        end
+        checking = true
+        unlockButton.Text = text.checking
+        unlockButton.Active = false
+        status.TextColor3 = palette.dimText
+        status.Text = text.checking
+        task.spawn(function()
+            local result, networkError = emotesDarkValidateKeyOnline(key, player)
+            checking = false
+            if result and result.valid then
+                emotesDarkSaveKey(key, result.expiresAt, player.UserId)
+                status.TextColor3 = Color3.fromRGB(90, 230, 150)
+                status.Text = text.unlocked .. " " .. text.remaining .. emotesDarkFormatRemaining(result.remainingSeconds)
+                unlockButton.Text = "✓ " .. text.unlocked
+                task.wait(1.1)
+                unlocked = true
+                finished = true
+            else
+                unlockButton.Text = text.unlock
+                unlockButton.Active = true
+                status.TextColor3 = Color3.fromRGB(255, 120, 120)
+                status.Text = networkError or (result and result.error) or text.invalid
+            end
+        end)
+    end)
+
+    repeat
+        task.wait()
+    until finished
+
+    cleanup()
+    return unlocked
+end
+
+if not emotesDarkWaitForKey() then
+    _G.EmotesGUIRunning = false
+    return
+end
+
 (function()
     local EMOTES_DARK_LOADING_TRANSLATIONS = {
         en = {
