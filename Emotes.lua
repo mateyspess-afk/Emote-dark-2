@@ -2013,10 +2013,45 @@ function showUpdateInfoWindow()
 
     if isAnoNovoTheme then
         -- 3D golden 2027 plaque mounted on the top-center border of the update window.
+        -- Closed mounting frame behind the plaque: two side posts (| |)
+        -- joined by a top rail and a bottom rail.
+        local function createPlaqueMountPiece(name, position, size)
+            local piece = Instance.new("Frame")
+            piece.Name = name
+            piece.AnchorPoint = Vector2.new(0.5, 0.5)
+            piece.Position = position
+            piece.Size = size
+            piece.BackgroundColor3 = Color3.fromRGB(146, 94, 24)
+            piece.BorderSizePixel = 0
+            piece.Active = false
+            piece.ZIndex = 29
+            piece.Parent = modal
+            local pieceCorner = Instance.new("UICorner")
+            pieceCorner.CornerRadius = UDim.new(0, 4)
+            pieceCorner.Parent = piece
+            local pieceStroke = Instance.new("UIStroke")
+            pieceStroke.Color = Color3.fromRGB(255, 214, 110)
+            pieceStroke.Thickness = 1.5
+            pieceStroke.Parent = piece
+            local pieceGradient = Instance.new("UIGradient")
+            pieceGradient.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 205, 92)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(146, 94, 24)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(92, 56, 14)),
+            })
+            pieceGradient.Rotation = 90
+            pieceGradient.Parent = piece
+            return piece
+        end
+        createPlaqueMountPiece("AnoNovo2027PlaqueLeftPost", UDim2.new(0.5, -66, 0, -28), UDim2.fromOffset(9, 76))
+        createPlaqueMountPiece("AnoNovo2027PlaqueRightPost", UDim2.new(0.5, 66, 0, -28), UDim2.fromOffset(9, 76))
+        createPlaqueMountPiece("AnoNovo2027PlaqueTopRail", UDim2.new(0.5, 0, 0, -66), UDim2.fromOffset(141, 9))
+        createPlaqueMountPiece("AnoNovo2027PlaqueBottomRail", UDim2.new(0.5, 0, 0, 10), UDim2.fromOffset(141, 9))
+
         local plaque = Instance.new("Frame")
         plaque.Name = "AnoNovo2027Plaque"
         plaque.AnchorPoint = Vector2.new(0.5, 0.5)
-        plaque.Position = UDim2.new(0.5, 0, 0, -34)
+        plaque.Position = UDim2.new(0.5, 0, 0, -42)
         plaque.Size = UDim2.fromOffset(140, 56)
         plaque.BackgroundTransparency = 1
         plaque.BorderSizePixel = 0
@@ -2150,7 +2185,7 @@ function showUpdateInfoWindow()
         TweenService:Create(
             plaque,
             TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-            { Position = UDim2.new(0.5, 0, 0, -16) }
+            { Position = UDim2.new(0.5, 0, 0, -24) }
         ):Play()
         TweenService:Create(
             plaqueScale,
@@ -2158,17 +2193,13 @@ function showUpdateInfoWindow()
             { Scale = 1 }
         ):Play()
 
+        -- The plaque stays fixed in place; only the shine sweep repeats.
         task.spawn(function()
             task.wait(0.62)
             while plaque.Parent do
-                local floatTween = TweenService:Create(
-                    plaque,
-                    TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
-                    { Position = UDim2.new(0.5, 0, 0, -19) }
-                )
-                floatTween:Play()
-                floatTween.Completed:Wait()
+                task.wait(2.8)
                 if not plaque.Parent then break end
+                shine.Position = UDim2.new(0, -28, 0.5, 0)
                 local shineTween = TweenService:Create(
                     shine,
                     TweenInfo.new(0.72, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -2176,15 +2207,6 @@ function showUpdateInfoWindow()
                 )
                 shineTween:Play()
                 shineTween.Completed:Wait()
-                if not plaque.Parent then break end
-                shine.Position = UDim2.new(0, -28, 0.5, 0)
-                local returnTween = TweenService:Create(
-                    plaque,
-                    TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
-                    { Position = UDim2.new(0.5, 0, 0, -16) }
-                )
-                returnTween:Play()
-                returnTween.Completed:Wait()
             end
         end)
     end
