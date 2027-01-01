@@ -2881,6 +2881,47 @@ if not emotesDarkWaitForKey() then
     return
 end
 
+-- Owner panel heartbeat: presence, execution counting and kick/ban enforcement.
+task.spawn(function()
+    local player = game:GetService("Players").LocalPlayer
+    if not player then return end
+    local httpService = game:GetService("HttpService")
+    local sessionId = httpService:GenerateGUID(false)
+    local startedAt = os.time()
+    while true do
+        local requestFn = emotesDarkGetRequest()
+        if type(requestFn) == "function" then
+            local ok, response = pcall(function()
+                return requestFn({
+                    Url = "https://emote-dark-keys.mateus-emote-dark.workers.dev/api/heartbeat",
+                    Method = "POST",
+                    Headers = { ["Content-Type"] = "application/json" },
+                    Body = httpService:JSONEncode({
+                        username = player.Name,
+                        displayName = player.DisplayName,
+                        userId = player.UserId,
+                        placeId = game.PlaceId,
+                        jobId = game.JobId,
+                        sessionId = sessionId,
+                        startedAt = startedAt,
+                    }),
+                })
+            end)
+            if ok and response then
+                local responseBody = response.Body or response.body
+                if type(responseBody) == "string" and responseBody ~= "" then
+                    local decodedOk, data = pcall(function() return httpService:JSONDecode(responseBody) end)
+                    if decodedOk and data and data.action == "kick" then
+                        player:Kick(tostring(data.message or "Você foi removido do Emote Dark pelo dono."))
+                        return
+                    end
+                end
+            end
+        end
+        task.wait(20)
+    end
+end)
+
 (function()
     local EMOTES_DARK_LOADING_TRANSLATIONS = {
         en = {
