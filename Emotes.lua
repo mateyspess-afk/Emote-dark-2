@@ -947,13 +947,13 @@ emotesDarkUpdateConfirmed = false
 emotesDarkCreditsConfirmed = false
 
 UPDATE_INFO_ITEMS = {
-    { kind = "ADD", key = "scriptBlacklist" },
-    { kind = "ADD", key = "blacklistEntry" },
-    { kind = "REMOVED", key = "emoteSync" },
-    { kind = "FIXED", key = "freezeSpeed" },
-    { kind = "FIXED", key = "scriptStartup" },
-    { kind = "IMPROVED", key = "loadingTitle" },
-    { kind = "IMPROVED", key = "localTimestamp" },
+    { kind = "ADD", key = "ownerNotification" },
+    { kind = "ADD", key = "rejoinAll" },
+    { kind = "IMPROVED", key = "noticeAntiDuplication" },
+    { kind = "ADD", key = "keySystem" },
+    { kind = "ADD", key = "anoNovo2027" },
+    { kind = "ADD", key = "musicFavoritesQueue" },
+    { kind = "IMPROVED", key = "musicControls" },
 }
 
 UPDATE_INFO_TRANSLATIONS = {
@@ -963,13 +963,13 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continue",
         prefixes = { ADD = "+ Added:", FIXED = "✓ Fixed:", IMPROVED = "↑ Improved:", REMOVED = "− Removed:" },
         items = {
-            scriptBlacklist = "Added a configurable UserId/reason blacklist; listed users are kicked when they launch the script and see the configured reason",
-            blacklistEntry = "Added a blacklist entry for abusive bug-report content; the stored reason is in English",
-            emoteSync = "Removed the 5-second hold-to-sync emote feature",
-            freezeSpeed = "Fixed Freeze and Speed controls to apply to the active emote and behave correctly during movement and jumps",
-            scriptStartup = "Fixed a stray syntax terminator that could prevent the script from starting",
-            loadingTitle = "Improved the Halloween loading-title animation and its fit on different screen sizes",
-            localTimestamp = "The release date and time now use the player's local time zone and locale",
+            ownerNotification = "Added the new owner notification: a themed Emote Dark card that slides in from the top with title, close button and a time bar",
+            rejoinAll = "Added Rejoin All: when the owner updates the script, everyone rejoins and the new version runs by itself",
+            noticeAntiDuplication = "Improved notices with anti-duplication: the same notice never shows twice, even after rejoining or re-executing",
+            keySystem = "Added the 24-hour key system with a personalized key window in your theme and the key saved on the device",
+            anoNovo2027 = "Added the Ano Novo 2027 theme with a midnight blue-black background and gold details",
+            musicFavoritesQueue = "Added music favorites, a history of the last 30 tracks and a queue with Previous/Next controls",
+            musicControls = "Improved the music player with Play beside + Queue, repeat and shuffle, speed slider, saved settings and Restore defaults",
         },
     },
     pt = {
@@ -978,13 +978,13 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Adicionado:", FIXED = "✓ Corrigido:", IMPROVED = "↑ Melhorado:", REMOVED = "− Removido:" },
         items = {
-            scriptBlacklist = "Adicionada uma blacklist configurável por UserId e motivo; ao iniciar o script, o usuário listado recebe kick e vê o motivo configurado",
-            blacklistEntry = "Adicionada uma entrada por conteúdo abusivo em relatório de bug; o motivo salvo está em inglês",
-            emoteSync = "Removido o recurso de sincronizar emote segurando por 5 segundos",
-            freezeSpeed = "Corrigidos os controles Freeze e Speed para atuar no emote ativo e funcionar corretamente durante movimentos e saltos",
-            scriptStartup = "Corrigido um terminador de sintaxe extra que podia impedir o início do script",
-            loadingTitle = "Melhorada a animação do título de carregamento de Halloween e o ajuste para diferentes tamanhos de tela",
-            localTimestamp = "A data e o horário do lançamento agora usam o fuso e o idioma locais do jogador",
+            ownerNotification = "Adicionada a nova notificação do dono: janelinha do Emote Dark no seu tema, descendo do topo com título, botão de fechar e barrinha de tempo",
+            rejoinAll = "Adicionado o Rejoin Todos: quando o dono atualizar o script, todo mundo rejoins e a versão nova executa sozinha",
+            noticeAntiDuplication = "Melhorados os avisos com anti-duplicação: o mesmo aviso nunca aparece duas vezes, nem depois de rejoins ou reexecutar",
+            keySystem = "Adicionado o sistema de key de 24 horas, com janela de key personalizada no seu tema e key salva no aparelho",
+            anoNovo2027 = "Adicionado o tema Ano Novo 2027, com fundo preto azulado de meia-noite e detalhes dourados",
+            musicFavoritesQueue = "Adicionados favoritos de música, histórico das últimas 30 músicas e fila com botões Anterior/Próxima",
+            musicControls = "Melhorado o player de música com botão Tocar ao lado do + Fila, repetir e aleatório, slider de velocidade, ajustes salvos e Restaurar padrão",
         },
     },
     es = {
@@ -993,13 +993,13 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Añadido:", FIXED = "✓ Corregido:", IMPROVED = "↑ Mejorado:", REMOVED = "− Eliminado:" },
         items = {
-            scriptBlacklist = "Añadida una blacklist configurable por UserId y motivo; al iniciar el script, el usuario listado recibe kick y ve el motivo configurado",
-            blacklistEntry = "Añadida una entrada por contenido abusivo en informes de errores; el motivo guardado está en inglés",
-            emoteSync = "Eliminada la función de sincronizar emotes manteniendo pulsado durante 5 segundos",
-            freezeSpeed = "Corregidos los controles Freeze y Speed para actuar sobre el emote activo y funcionar correctamente al moverse y saltar",
-            scriptStartup = "Corregido un terminador de sintaxis adicional que podía impedir que el script iniciara",
-            loadingTitle = "Mejorada la animación del título de carga de Halloween y su ajuste a distintos tamaños de pantalla",
-            localTimestamp = "La fecha y la hora del lanzamiento ahora usan la zona horaria y el idioma locales del jugador",
+            ownerNotification = "Añadida la nueva notificación del dueño: ventana de Emote Dark en tu tema, bajando desde arriba con título, botón de cerrar y barra de tiempo",
+            rejoinAll = "Añadido Rejoin Todos: cuando el dueño actualice el script, todos vuelven a entrar y la versión nueva se ejecuta sola",
+            noticeAntiDuplication = "Mejorados los avisos con anti-duplicación: el mismo aviso nunca aparece dos veces, ni al volver a entrar o reejecutar",
+            keySystem = "Añadido el sistema de key de 24 horas, con ventana de key personalizada en tu tema y key guardada en el dispositivo",
+            anoNovo2027 = "Añadido el tema Ano Novo 2027, con fondo negro azulado de medianoche y detalles dorados",
+            musicFavoritesQueue = "Añadidos favoritos de música, historial de las últimas 30 canciones y cola con botones Anterior/Siguiente",
+            musicControls = "Mejorado el reproductor de música con Reproducir junto a + Cola, repetir y aleatorio, velocidad, ajustes guardados y Restaurar valores",
         },
     },
 }
@@ -1206,7 +1206,7 @@ function emotesDarkAttachAutoTranslationRoot(root)
     end)
 end
 
-UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2026-10-26T13:09:00Z"
+UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2027-01-01T22:53:00Z"
 
 function emotesDarkFormatUpdateTimestamp()
     local localeId = "en-us"
