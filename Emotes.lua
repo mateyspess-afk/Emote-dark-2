@@ -2547,129 +2547,57 @@ local function emotesDarkWaitForKey()
     badgeGradient.Parent = keyBadge
 
     local keyColor = palette.name == "Default" and Color3.fromRGB(110, 190, 255) or palette.accent
-    local keyIcon = Instance.new("ImageLabel")
-    keyIcon.Name = "KeyIconImage"
+    -- Key built with shapes, matching the reference image silhouette.
+    local keyIcon = Instance.new("Frame")
+    keyIcon.Name = "KeyIcon"
     keyIcon.AnchorPoint = Vector2.new(0.5, 0.5)
     keyIcon.Position = UDim2.fromScale(0.5, 0.5)
-    keyIcon.Size = UDim2.fromOffset(66, 66)
+    keyIcon.Size = UDim2.fromOffset(68, 68)
     keyIcon.BackgroundTransparency = 1
     keyIcon.BorderSizePixel = 0
-    keyIcon.ImageColor3 = keyColor
-    keyIcon.ScaleType = Enum.ScaleType.Fit
-    keyIcon.Rotation = -4
+    keyIcon.Rotation = -3
     keyIcon.ZIndex = 5
     keyIcon.Parent = keyBadge
-    local keyFallback = Instance.new("Frame")
-    keyFallback.Name = "KeyFallback"
-    keyFallback.Size = UDim2.fromScale(1, 1)
-    keyFallback.BackgroundTransparency = 1
-    keyFallback.BorderSizePixel = 0
-    keyFallback.ZIndex = 6
-    keyFallback.Parent = keyIcon
-    local fallbackRing = Instance.new("Frame")
-    fallbackRing.AnchorPoint = Vector2.new(0.5, 0.5)
-    fallbackRing.Position = UDim2.fromOffset(23, 23)
-    fallbackRing.Size = UDim2.fromOffset(30, 30)
-    fallbackRing.BackgroundTransparency = 1
-    fallbackRing.BorderSizePixel = 0
-    fallbackRing.ZIndex = 6
-    fallbackRing.Parent = keyFallback
-    local fallbackRingCorner = Instance.new("UICorner")
-    fallbackRingCorner.CornerRadius = UDim.new(1, 0)
-    fallbackRingCorner.Parent = fallbackRing
-    local fallbackRingStroke = Instance.new("UIStroke")
-    fallbackRingStroke.Color = keyColor
-    fallbackRingStroke.Thickness = 11
-    fallbackRingStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-    fallbackRingStroke.Parent = fallbackRing
-    local function fallbackPart(position, size, rotation)
-        local part = Instance.new("Frame")
-        part.AnchorPoint = Vector2.new(0.5, 0.5)
-        part.Position = position
-        part.Size = size
-        part.Rotation = rotation or 0
-        part.BackgroundColor3 = keyColor
-        part.BorderSizePixel = 0
-        part.ZIndex = 6
-        part.Parent = keyFallback
-        local corner = Instance.new("UICorner")
-        corner.CornerRadius = UDim.new(0, 3)
-        corner.Parent = part
-        return part
+
+    local function keyShape(name, position, size, rotation, color, radius)
+        local shape = Instance.new("Frame")
+        shape.Name = name
+        shape.AnchorPoint = Vector2.new(0.5, 0.5)
+        shape.Position = position
+        shape.Size = size
+        shape.Rotation = rotation or 0
+        shape.BackgroundColor3 = color or keyColor
+        shape.BorderSizePixel = 0
+        shape.ZIndex = 6
+        shape.Parent = keyIcon
+        if radius then
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = radius
+            corner.Parent = shape
+        end
+        return shape
     end
-    fallbackPart(UDim2.fromOffset(43, 43), UDim2.fromOffset(38, 11), 45)
-    fallbackPart(UDim2.fromOffset(50, 55), UDim2.fromOffset(7, 13), 0)
-    fallbackPart(UDim2.fromOffset(58, 58), UDim2.fromOffset(7, 15), 0)
-    task.spawn(function()
-        local executorEnv = emotesDarkExecutorEnv()
-        local customFn = getcustomasset or getsynasset or (executorEnv and (executorEnv.getcustomasset or executorEnv.getsynasset))
-        if type(customFn) ~= "function" then return end
-        local path = "dark/Assets/key-icon.png"
-        local function registerLocalAsset()
-            local ok, asset = pcall(customFn, path)
-            if ok and asset and asset ~= "" then return asset end
-            return nil
-        end
-        if type(isfile) == "function" then
-            local okFile, exists = pcall(isfile, path)
-            if okFile and exists then
-                local cached = registerLocalAsset()
-                if cached then keyIcon.Image = cached; keyFallback.Visible = false; return end
-            end
-        end
-        local url = "https://emote-dark-keys.mateus-emote-dark.workers.dev/key-icon.png"
-        local body
-        local requestFn = emotesDarkGetRequest()
-        if type(requestFn) == "function" then
-            local okRequest, response = pcall(function()
-                return requestFn({ Url = url, Method = "GET", Headers = { ["Accept"] = "image/png" } })
-            end)
-            if okRequest and response then
-                local status = tonumber(response.StatusCode or response.Status or response.status_code)
-                local responseBody = response.Body or response.body
-                if (not status or status == 200) and type(responseBody) == "string" and responseBody:sub(2, 4) == "PNG" then
-                    body = responseBody
-                end
-            end
-        end
-        if not body then
-            local okGet, responseBody = pcall(function() return game:HttpGet(url) end)
-            if okGet and type(responseBody) == "string" and responseBody:sub(2, 4) == "PNG" then body = responseBody end
-        end
-        if not body or type(writefile) ~= "function" then return end
-        pcall(function()
-            if type(makefolder) == "function" then
-                local function ensureFolder(folder)
-                    local exists = false
-                    if type(isfolder) == "function" then
-                        local okFolder, result = pcall(isfolder, folder)
-                        exists = okFolder and result == true
-                    end
-                    if not exists then pcall(makefolder, folder) end
-                end
-                ensureFolder("dark")
-                ensureFolder("dark/Assets")
-            end
-        end)
-        local okWrite = pcall(writefile, path, body)
-        if not okWrite then
-            path = "key-icon.png"
-            okWrite = pcall(writefile, path, body)
-            if not okWrite then return end
-        end
-        local asset = registerLocalAsset()
-        if asset and keyIcon.Parent then
-            keyIcon.Image = asset
-            keyFallback.Visible = false
-        end
-    end)
+
+    -- Diagonal shaft first, then the round head over it.
+    keyShape("KeyShaft", UDim2.fromOffset(43, 43), UDim2.fromOffset(42, 13), 45, keyColor, UDim.new(0, 2))
+    -- Two teeth stepping out on the lower-left side of the shaft.
+    keyShape("KeyToothOne", UDim2.fromOffset(43, 52), UDim2.fromOffset(8, 12), 0, keyColor, UDim.new(0, 1))
+    keyShape("KeyToothTwo", UDim2.fromOffset(52, 59), UDim2.fromOffset(8, 13), 0, keyColor, UDim.new(0, 1))
+    -- Round head with the hole, like the reference.
+    keyShape("KeyHead", UDim2.fromOffset(24, 24), UDim2.fromOffset(35, 35), 0, keyColor, UDim.new(1, 0))
+    local keyHole = keyShape("KeyHole", UDim2.fromOffset(20, 20), UDim2.fromOffset(11, 11), 0, palette.background, UDim.new(1, 0))
+    keyHole.ZIndex = 7
+    -- Small shine on the head.
+    local keyShine = keyShape("KeyShine", UDim2.fromOffset(15, 13), UDim2.fromOffset(7, 7), 0, Color3.new(1, 1, 1), UDim.new(1, 0))
+    keyShine.BackgroundTransparency = 0.55
+    keyShine.ZIndex = 8
 
     local keyFloatTween = TweenService:Create(keyBadge, TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
         Position = UDim2.new(0.5, 0, 0, 10),
     })
     keyFloatTween:Play()
     local keySwingTween = TweenService:Create(keyIcon, TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
-        Rotation = 4,
+        Rotation = 3,
     })
     keySwingTween:Play()
     local badgeGlowTween = TweenService:Create(badgeStroke, TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
