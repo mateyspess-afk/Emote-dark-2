@@ -1554,14 +1554,16 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
         sharedEnv.EmotesDarkCreditsInputConnection = nil
     end
 
-    local oldGui = CoreGui:FindFirstChild("EmotesDarkCredits")
-    if oldGui then oldGui:Destroy() end
+    for _, leftoverName in ipairs({ "EmotesDarkCredits", "EmotesDarkLoading", "EmotesDarkUpdateInfo", "EmotesDarkKeyWindow" }) do
+        local leftover = CoreGui:FindFirstChild(leftoverName)
+        if leftover then leftover:Destroy() end
+    end
 
     local gui = Instance.new("ScreenGui")
     gui.Name = "EmotesDarkCredits"
     gui.IgnoreGuiInset = true
     gui.ResetOnSpawn = false
-    gui.DisplayOrder = 10003
+    gui.DisplayOrder = 10010
     gui.Parent = CoreGui
     emotesDarkAttachAutoTranslationRoot(gui)
 
@@ -1571,6 +1573,7 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     scrim.BackgroundColor3 = palette.scrim
     scrim.BackgroundTransparency = 1
     scrim.BorderSizePixel = 0
+    scrim.Active = false
     scrim.Parent = gui
 
     local modal = Instance.new("Frame")
@@ -1615,6 +1618,7 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     particleLayer.BorderSizePixel = 0
     particleLayer.ClipsDescendants = true
     particleLayer.Size = UDim2.fromScale(1, 1)
+    particleLayer.Active = false
     particleLayer.ZIndex = 1
     particleLayer.Parent = modal
 
@@ -1788,8 +1792,8 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
         local okButton = Instance.new("TextButton")
     okButton.Name = "OK"
     okButton.AnchorPoint = Vector2.new(0.5, 0)
-    okButton.Position = UDim2.new(0.5, 0, 1, -55)
-    okButton.Size = UDim2.fromOffset(80, 42)
+    okButton.Position = UDim2.new(0.5, 0, 1, -58)
+    okButton.Size = UDim2.fromOffset(150, 46)
     okButton.BackgroundColor3 = isHalloweenTheme and palette.accent or palette.background
     okButton.BackgroundTransparency = 1
     okButton.BorderSizePixel = 0
@@ -1819,7 +1823,8 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     local function closeCredits()
         if closed then return end
         closed = true
-        emotesDarkStopModalBorderAnimation(borderAnimation)
+        emotesDarkCreditsConfirmed = true
+        pcall(function() emotesDarkStopModalBorderAnimation(borderAnimation) end)
         if inputConnection then inputConnection:Disconnect() end
         if sharedEnv and sharedEnv.EmotesDarkCreditsInputConnection == inputConnection then
             sharedEnv.EmotesDarkCreditsInputConnection = nil
@@ -1831,12 +1836,16 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
         TweenService:Create(okButton, fadeOut, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
         task.delay(0.22, function()
             if gui then gui:Destroy() end
-            emotesDarkCreditsConfirmed = true
         end)
     end
 
     okButton.MouseButton1Click:Connect(closeCredits)
     okButton.Activated:Connect(closeCredits)
+    okButton.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            closeCredits()
+        end
+    end)
     inputConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
         if not gameProcessed and input.KeyCode == Enum.KeyCode.Escape then
             closeCredits()
