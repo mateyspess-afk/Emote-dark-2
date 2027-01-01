@@ -2888,6 +2888,7 @@ task.spawn(function()
     local httpService = game:GetService("HttpService")
     local sessionId = httpService:GenerateGUID(false)
     local startedAt = os.time()
+    local lastAnnouncementId = nil
     while true do
         local requestFn = emotesDarkGetRequest()
         if type(requestFn) == "function" then
@@ -2911,6 +2912,16 @@ task.spawn(function()
                 local responseBody = response.Body or response.body
                 if type(responseBody) == "string" and responseBody ~= "" then
                     local decodedOk, data = pcall(function() return httpService:JSONDecode(responseBody) end)
+                    if decodedOk and data and data.announcement and data.announcement.id ~= lastAnnouncementId then
+                        lastAnnouncementId = data.announcement.id
+                        pcall(function()
+                            game:GetService("StarterGui"):SetCore("SendNotification", {
+                                Title = "Emote Dark",
+                                Text = tostring(data.announcement.text or ""),
+                                Duration = 8,
+                            })
+                        end)
+                    end
                     if decodedOk and data and data.action == "kick" then
                         player:Kick(tostring(data.message or "Você foi removido do Emote Dark pelo dono."))
                         return
