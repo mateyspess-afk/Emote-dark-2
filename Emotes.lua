@@ -2012,11 +2012,11 @@ function showUpdateInfoWindow()
 
 
     if isAnoNovoTheme then
-        -- 3D golden 2027 plaque overlapping the top-right border of the update window.
+        -- 3D golden 2027 plaque mounted on the top-center border of the update window.
         local plaque = Instance.new("Frame")
         plaque.Name = "AnoNovo2027Plaque"
         plaque.AnchorPoint = Vector2.new(0.5, 0.5)
-        plaque.Position = UDim2.new(1, -82, 0, -18)
+        plaque.Position = UDim2.new(0.5, 0, 0, -34)
         plaque.Size = UDim2.fromOffset(140, 56)
         plaque.BackgroundTransparency = 1
         plaque.BorderSizePixel = 0
@@ -2150,7 +2150,7 @@ function showUpdateInfoWindow()
         TweenService:Create(
             plaque,
             TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-            { Position = UDim2.new(1, -82, 0, 0) }
+            { Position = UDim2.new(0.5, 0, 0, -16) }
         ):Play()
         TweenService:Create(
             plaqueScale,
@@ -2164,7 +2164,7 @@ function showUpdateInfoWindow()
                 local floatTween = TweenService:Create(
                     plaque,
                     TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
-                    { Position = UDim2.new(1, -82, 0, -3) }
+                    { Position = UDim2.new(0.5, 0, 0, -19) }
                 )
                 floatTween:Play()
                 floatTween.Completed:Wait()
@@ -2181,7 +2181,7 @@ function showUpdateInfoWindow()
                 local returnTween = TweenService:Create(
                     plaque,
                     TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
-                    { Position = UDim2.new(1, -82, 0, 0) }
+                    { Position = UDim2.new(0.5, 0, 0, -16) }
                 )
                 returnTween:Play()
                 returnTween.Completed:Wait()
@@ -2212,7 +2212,7 @@ function showUpdateInfoWindow()
     title.Name = "Title"
     title.BackgroundTransparency = 1
     title.Position = UDim2.fromOffset(76, 17)
-    title.Size = UDim2.new(1, isAnoNovoTheme and -238 or -94, 0, 25)
+    title.Size = UDim2.new(1, -94, 0, 25)
     title.Font = Enum.Font.GothamMedium
     title.Text = initialTranslation.title
     title.TextColor3 = palette.text
@@ -2225,7 +2225,7 @@ function showUpdateInfoWindow()
     subtitle.Name = "UpdatedAt"
     subtitle.BackgroundTransparency = 1
     subtitle.Position = UDim2.fromOffset(76, 42)
-    subtitle.Size = UDim2.new(1, isAnoNovoTheme and -238 or -94, 0, 19)
+    subtitle.Size = UDim2.new(1, -94, 0, 19)
     subtitle.Font = Enum.Font.Gotham
     subtitle.Text = initialTranslation.updated
     subtitle.TextColor3 = palette.dimText
