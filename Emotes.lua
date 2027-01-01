@@ -3085,6 +3085,7 @@ task.spawn(function()
                         sessionId = sessionId,
                         startedAt = startedAt,
                         script = "Emote-dark-2",
+                        lastNoticeId = lastAnnouncementId,
                     }),
                 })
             end)
