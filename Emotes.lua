@@ -1929,6 +1929,7 @@ function showUpdateInfoWindow()
     local palette = emotesDarkGetStartupModalPalette()
     local isDefaultTheme = palette.name == "Default"
     local isHalloweenTheme = palette.name == "Halloween"
+    local isAnoNovoTheme = palette.name == "Ano Novo 2027"
     local rowBackgroundColor = isDefaultTheme and Color3.fromRGB(0, 0, 0) or palette.input
     local rowStrokeColor = isDefaultTheme and Color3.fromRGB(38, 38, 38) or (isHalloweenTheme and Color3.fromRGB(118, 78, 153) or palette.surface)
     local scrollColor = isDefaultTheme and Color3.fromRGB(100, 115, 140) or (isHalloweenTheme and Color3.fromRGB(198, 151, 242) or palette.dimText)
@@ -2009,6 +2010,185 @@ function showUpdateInfoWindow()
     modalStroke.Parent = modal
     local borderAnimation = emotesDarkStartModalBorderAnimation(modalStroke, palette)
 
+
+    if isAnoNovoTheme then
+        -- 3D golden 2027 plaque overlapping the top-right border of the update window.
+        local plaque = Instance.new("Frame")
+        plaque.Name = "AnoNovo2027Plaque"
+        plaque.AnchorPoint = Vector2.new(0.5, 0.5)
+        plaque.Position = UDim2.new(1, -82, 0, -18)
+        plaque.Size = UDim2.fromOffset(140, 56)
+        plaque.BackgroundTransparency = 1
+        plaque.BorderSizePixel = 0
+        plaque.Active = false
+        plaque.ZIndex = 30
+        plaque.Parent = modal
+
+        local plaqueScale = Instance.new("UIScale")
+        plaqueScale.Scale = 0.55
+        plaqueScale.Parent = plaque
+
+        local function plaqueFrame(name, position, size, color, transparency, zIndex)
+            local frame = Instance.new("Frame")
+            frame.Name = name
+            frame.AnchorPoint = Vector2.new(0.5, 0.5)
+            frame.Position = position
+            frame.Size = size
+            frame.BackgroundColor3 = color
+            frame.BackgroundTransparency = transparency
+            frame.BorderSizePixel = 0
+            frame.Active = false
+            frame.ZIndex = zIndex
+            frame.Parent = plaque
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 13)
+            corner.Parent = frame
+            return frame
+        end
+
+        plaqueFrame("Shadow", UDim2.new(0.5, 6, 0.5, 9), UDim2.fromOffset(140, 56), Color3.fromRGB(0, 0, 0), 0.48, 30)
+        plaqueFrame("Depth", UDim2.new(0.5, 4, 0.5, 6), UDim2.fromOffset(140, 56), Color3.fromRGB(112, 66, 10), 0, 31)
+        local plaqueFace = plaqueFrame("Face", UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(140, 56), Color3.fromRGB(255, 193, 64), 0, 32)
+        local faceGradient = Instance.new("UIGradient")
+        faceGradient.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 238, 170)),
+            ColorSequenceKeypoint.new(0.38, Color3.fromRGB(255, 193, 64)),
+            ColorSequenceKeypoint.new(0.72, Color3.fromRGB(199, 126, 24)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 214, 110)),
+        })
+        faceGradient.Rotation = 28
+        faceGradient.Parent = plaqueFace
+        local faceStroke = Instance.new("UIStroke")
+        faceStroke.Color = Color3.fromRGB(255, 246, 205)
+        faceStroke.Thickness = 1.6
+        faceStroke.Transparency = 0.08
+        faceStroke.Parent = plaqueFace
+
+        local plaqueInner = plaqueFrame("Inner", UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(128, 45), Color3.fromRGB(8, 13, 32), 0.03, 33)
+        plaqueInner.ClipsDescendants = true
+        local innerGradient = Instance.new("UIGradient")
+        innerGradient.Color = ColorSequence.new(Color3.fromRGB(24, 34, 68), Color3.fromRGB(4, 7, 18))
+        innerGradient.Rotation = 90
+        innerGradient.Parent = plaqueInner
+        local innerStroke = Instance.new("UIStroke")
+        innerStroke.Color = Color3.fromRGB(255, 214, 110)
+        innerStroke.Thickness = 1
+        innerStroke.Transparency = 0.18
+        innerStroke.Parent = plaqueInner
+
+        local shine = Instance.new("Frame")
+        shine.Name = "Shine"
+        shine.AnchorPoint = Vector2.new(0.5, 0.5)
+        shine.Position = UDim2.new(0, -28, 0.5, 0)
+        shine.Size = UDim2.fromOffset(24, 82)
+        shine.Rotation = 22
+        shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        shine.BackgroundTransparency = 0.72
+        shine.BorderSizePixel = 0
+        shine.Active = false
+        shine.ZIndex = 36
+        shine.Parent = plaqueInner
+
+        for _, screwPosition in ipairs({
+            UDim2.fromOffset(11, 10), UDim2.new(1, -11, 0, 10),
+            UDim2.new(0, 11, 1, -10), UDim2.new(1, -11, 1, -10),
+        }) do
+            local screw = Instance.new("Frame")
+            screw.Name = "Screw"
+            screw.AnchorPoint = Vector2.new(0.5, 0.5)
+            screw.Position = screwPosition
+            screw.Size = UDim2.fromOffset(7, 7)
+            screw.BackgroundColor3 = Color3.fromRGB(255, 226, 145)
+            screw.BorderSizePixel = 0
+            screw.Active = false
+            screw.ZIndex = 37
+            screw.Parent = plaque
+            local screwCorner = Instance.new("UICorner")
+            screwCorner.CornerRadius = UDim.new(1, 0)
+            screwCorner.Parent = screw
+            local screwStroke = Instance.new("UIStroke")
+            screwStroke.Color = Color3.fromRGB(122, 74, 12)
+            screwStroke.Thickness = 1
+            screwStroke.Parent = screw
+        end
+
+        local function plaqueText(name, offset, color, transparency, zIndex)
+            local label = Instance.new("TextLabel")
+            label.Name = name
+            label.AnchorPoint = Vector2.new(0.5, 0.5)
+            label.Position = UDim2.new(0.5, offset.X, 0.5, offset.Y)
+            label.Size = UDim2.fromOffset(122, 44)
+            label.BackgroundTransparency = 1
+            label.BorderSizePixel = 0
+            label.Active = false
+            label.Font = Enum.Font.GothamBlack
+            label.Text = "★ 2027 ★"
+            label.TextColor3 = color
+            label.TextSize = 27
+            label.TextTransparency = transparency
+            label.ZIndex = zIndex
+            label.Parent = plaque
+            return label
+        end
+
+        plaqueText("YearShadow", Vector2.new(2, 3), Color3.fromRGB(63, 35, 4), 0.18, 34)
+        local yearText = plaqueText("Year", Vector2.new(0, 0), Color3.fromRGB(255, 214, 110), 0, 35)
+        local yearGradient = Instance.new("UIGradient")
+        yearGradient.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 248, 205)),
+            ColorSequenceKeypoint.new(0.48, Color3.fromRGB(255, 193, 64)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 226, 145)),
+        })
+        yearGradient.Rotation = 90
+        yearGradient.Parent = yearText
+        local yearStroke = Instance.new("UIStroke")
+        yearStroke.Color = Color3.fromRGB(92, 52, 5)
+        yearStroke.Thickness = 1.1
+        yearStroke.Transparency = 0.12
+        yearStroke.Parent = yearText
+
+        TweenService:Create(
+            plaque,
+            TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            { Position = UDim2.new(1, -82, 0, 0) }
+        ):Play()
+        TweenService:Create(
+            plaqueScale,
+            TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            { Scale = 1 }
+        ):Play()
+
+        task.spawn(function()
+            task.wait(0.62)
+            while plaque.Parent do
+                local floatTween = TweenService:Create(
+                    plaque,
+                    TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                    { Position = UDim2.new(1, -82, 0, -3) }
+                )
+                floatTween:Play()
+                floatTween.Completed:Wait()
+                if not plaque.Parent then break end
+                local shineTween = TweenService:Create(
+                    shine,
+                    TweenInfo.new(0.72, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                    { Position = UDim2.new(1, 28, 0.5, 0) }
+                )
+                shineTween:Play()
+                shineTween.Completed:Wait()
+                if not plaque.Parent then break end
+                shine.Position = UDim2.new(0, -28, 0.5, 0)
+                local returnTween = TweenService:Create(
+                    plaque,
+                    TweenInfo.new(1.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                    { Position = UDim2.new(1, -82, 0, 0) }
+                )
+                returnTween:Play()
+                returnTween.Completed:Wait()
+            end
+        end)
+    end
+
     local icon = Instance.new("TextLabel")
     icon.Name = "InfoIcon"
     icon.AnchorPoint = Vector2.new(0, 0.5)
@@ -2032,7 +2212,7 @@ function showUpdateInfoWindow()
     title.Name = "Title"
     title.BackgroundTransparency = 1
     title.Position = UDim2.fromOffset(76, 17)
-    title.Size = UDim2.new(1, -94, 0, 25)
+    title.Size = UDim2.new(1, isAnoNovoTheme and -238 or -94, 0, 25)
     title.Font = Enum.Font.GothamMedium
     title.Text = initialTranslation.title
     title.TextColor3 = palette.text
@@ -2045,7 +2225,7 @@ function showUpdateInfoWindow()
     subtitle.Name = "UpdatedAt"
     subtitle.BackgroundTransparency = 1
     subtitle.Position = UDim2.fromOffset(76, 42)
-    subtitle.Size = UDim2.new(1, -94, 0, 19)
+    subtitle.Size = UDim2.new(1, isAnoNovoTheme and -238 or -94, 0, 19)
     subtitle.Font = Enum.Font.Gotham
     subtitle.Text = initialTranslation.updated
     subtitle.TextColor3 = palette.dimText
