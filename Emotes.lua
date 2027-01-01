@@ -2931,7 +2931,7 @@ task.spawn(function()
         end
         task.wait(20)
     end
-end)
+end);
 
 (function()
     local EMOTES_DARK_LOADING_TRANSLATIONS = {
