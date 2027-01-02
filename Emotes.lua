@@ -5754,7 +5754,7 @@ function emotesDarkHandleKickCommand(sender, message)
             senderUserId = sender.UserId,
             target = target,
             reason = reason or "",
-            expiresAt = os.time() + 15,
+            expiresAt = os.time() + 60,
         }
     end
 
@@ -5900,7 +5900,7 @@ end
 
 -- Presença compartilhada: só jogadores que registraram esta execução recebem a nametag.
 EMOTES_DARK_TAG_API_ENV_NAME = "EMOTES_DARK_PRESENCE_API"
-EMOTES_DARK_TAG_DEFAULT_API = "https://emotes-bridge-sync.lovable.app/api"
+EMOTES_DARK_TAG_DEFAULT_API = "https://emote-dark-keys.mateus-emote-dark.workers.dev/api"
 EMOTES_DARK_TAG_LEGACY_APIS = {
     ["https://emotes-dark-presence-bridge--pega123.replit.app/api"] = true,
     ["https://imaginative-treacle-412930.netlify.app/api"] = true,
