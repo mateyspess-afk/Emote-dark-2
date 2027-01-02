@@ -2503,16 +2503,17 @@ local function emotesDarkWaitForKey()
     -- Script preview image (published decal).
     local preview = Instance.new("ImageLabel")
     preview.Name = "ScriptPreview"
-    preview.Position = UDim2.fromOffset(16, 8)
-    preview.Size = UDim2.fromOffset(328, 88)
+    preview.AnchorPoint = Vector2.new(0, 0.5)
+    preview.Position = UDim2.new(0.5, 196, 0.5, 0)
+    preview.Size = UDim2.fromOffset(300, 220)
     preview.BackgroundTransparency = 1
-    preview.Image = "rbxthumb://type=Asset&id=99480543387488&w=420&h=420"
+    preview.Image = "rbxassetid://99480543387488"
     preview.ScaleType = Enum.ScaleType.Crop
     preview.ZIndex = 1
     local previewCorner = Instance.new("UICorner")
     previewCorner.CornerRadius = UDim.new(0, 12)
     previewCorner.Parent = preview
-    preview.Parent = card
+    preview.Parent = gui
 
     local function makeLabel(name, value, position, size, fontSize, color, bold)
         local label = Instance.new("TextLabel")
