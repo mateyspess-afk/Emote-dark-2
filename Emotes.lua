@@ -2799,12 +2799,13 @@ local function emotesDarkWaitForKey()
     end
 
     getKeyButton.Activated:Connect(function()
+        local siteLink = EMOTES_DARK_KEY_SITE .. "?nick=" .. player.Name
         local copied = false
         if type(setclipboard) == "function" then
-            copied = pcall(setclipboard, EMOTES_DARK_KEY_SITE)
+            copied = pcall(setclipboard, siteLink)
         end
         status.TextColor3 = palette.dimText
-        status.Text = copied and text.copied or EMOTES_DARK_KEY_SITE
+        status.Text = copied and text.copied or siteLink
     end)
 
     pasteButton.Activated:Connect(function()
