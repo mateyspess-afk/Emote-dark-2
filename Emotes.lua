@@ -2422,7 +2422,19 @@ local function emotesDarkWaitForKey()
             hint = "¿Sin key? Toca Obtener key y completa los pasos en el sitio. ⚡ Consigues tu key en ~30s, ¡sin anuncios!",
         },
     }
-    local text = texts[language] or texts.pt
+    local text = texts[language]
+    if not text then
+        -- Online translation fallback for languages without a built-in table.
+        text = {}
+        for key, value in pairs(texts.en) do
+            local translated = value
+            if type(emotesDarkTranslateText) == "function" then
+                local ok, result = pcall(emotesDarkTranslateText, value, language)
+                if ok and type(result) == "string" and result ~= "" then translated = result end
+            end
+            text[key] = translated
+        end
+    end
 
     local oldGui = CoreGui:FindFirstChild("EmotesDarkKeyWindow")
     if oldGui then oldGui:Destroy() end
