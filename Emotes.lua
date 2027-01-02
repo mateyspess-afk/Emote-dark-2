@@ -2399,7 +2399,7 @@ local function emotesDarkWaitForKey()
             pasteUnavailable = "Seu executor não deixa colar automático. Cole manualmente no campo.",
             empty = "Cole uma key primeiro.", unlocked = "Desbloqueado!",
             remaining = "Tempo restante: ", invalid = "Key inválida ou expirada.",
-            hint = "Sem key? Toque em Pegar key, complete as etapas no site e cole a key aqui.",
+            hint = "Sem key? Toque em Pegar key e complete as etapas no site. ⚡ Você pega a key em ~30s, sem anúncios!",
         },
         en = {
             title = "Emote Dark", subtitle = "24-hour key access", hello = "Hello, %s!", theme = "Theme: %s",
@@ -2409,7 +2409,7 @@ local function emotesDarkWaitForKey()
             pasteUnavailable = "Your executor does not allow automatic paste. Paste it manually.",
             empty = "Paste a key first.", unlocked = "Unlocked!",
             remaining = "Time remaining: ", invalid = "Invalid or expired key.",
-            hint = "No key? Tap Get key, complete the steps on the website and paste the key here.",
+            hint = "No key? Tap Get key and complete the steps on the website. ⚡ You get your key in ~30s, no ads!",
         },
         es = {
             title = "Emote Dark", subtitle = "Acceso con key de 24 horas", hello = "¡Hola, %s!", theme = "Tema: %s",
@@ -2419,7 +2419,7 @@ local function emotesDarkWaitForKey()
             pasteUnavailable = "Tu executor no permite pegar automático. Pégala manualmente.",
             empty = "Pega una key primero.", unlocked = "¡Desbloqueado!",
             remaining = "Tiempo restante: ", invalid = "Key inválida o expirada.",
-            hint = "¿Sin key? Toca Obtener key, completa los pasos en el sitio y pega la key aquí.",
+            hint = "¿Sin key? Toca Obtener key y completa los pasos en el sitio. ⚡ Consigues tu key en ~30s, ¡sin anuncios!",
         },
     }
     local text = texts[language] or texts.pt
