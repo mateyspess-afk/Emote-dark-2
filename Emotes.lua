@@ -5730,11 +5730,35 @@ function emotesDarkShowCmds()
     body.TextYAlignment = Enum.TextYAlignment.Top; body.TextWrapped = true
     body.Font = Enum.Font.Gotham; body.TextSize = 15; body.LineHeight = 1.35
     body.TextColor3 = Color3.fromRGB(232, 236, 255)
-    body.Text = "/kick <nick> <motivo>\nExpulsa a pessoa do servidor.\nEx.: /kick Fulano spam\n\n/puxar <nick>\nTraz a pessoa pra sua frente.\nEx.: /puxar Fulano\n\n/cmds\nMostra esta lista de comandos.\n\nSó funciona pra você (dono) e só em quem está usando o script."
+    body.Text = "/kick <nick> <motivo>\nExpulsa a pessoa do servidor.\nEx.: /kick Fulano spam\n\n/puxar <nick>\nTraz a pessoa pra sua frente.\nEx.: /puxar Fulano\n\n/verify\nTodos que estao usando o script respondem 🌑dark no chat.\n\n/cmds\nMostra esta lista de comandos.\n\nSó funciona pra você (dono) e só em quem está usando o script."
     body.Parent = card
 end
 
 
+
+
+function emotesDarkVerifySelf()
+    -- Responde no chat pra mostrar que esta usando o script
+    task.delay(math.random() * 1.5, function()
+        local sent = false
+        pcall(function()
+            local TextChatService = game:GetService("TextChatService")
+            local channel = TextChatService.TextChannels and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+            if channel then
+                channel:SendAsync("🌑dark")
+                sent = true
+            end
+        end)
+        if not sent then
+            pcall(function()
+                local ReplicatedStorage = game:GetService("ReplicatedStorage")
+                local events = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+                local say = events and events:FindFirstChild("SayMessageRequest")
+                if say then say:FireServer("🌑dark", "All") end
+            end)
+        end
+    end)
+end
 
 function emotesDarkHandleKickCommand(sender, message)
     if not emotesDarkKickListening or State.scriptKicked or not sender or type(message) ~= "string" then return end
@@ -5747,6 +5771,10 @@ function emotesDarkHandleKickCommand(sender, message)
     command = command and command:lower() or ""
     if command == "cmds" then
         if sender == Players.LocalPlayer then emotesDarkShowCmds() end
+        return
+    end
+    if command == "verify" then
+        if sender ~= Players.LocalPlayer then emotesDarkVerifySelf() end
         return
     end
     if command ~= "kick" and command ~= "puxar" then return end
@@ -5793,6 +5821,7 @@ pcall(function()
     local commandDefinitions = {
         { alias = "/kick", name = "EmotesDarkKickCommand" },
         { alias = "/puxar", name = "EmotesDarkPullCommand" },
+        { alias = "/verify", name = "EmotesDarkVerifyCommand" },
         { alias = "/cmds", name = "EmotesDarkCmdsCommand" },
     }
     local boundCommands = {}
