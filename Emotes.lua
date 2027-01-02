@@ -2769,21 +2769,6 @@ local function emotesDarkWaitForKey()
         end)
     end
 
-    local closeButton = Instance.new("TextButton")
-    closeButton.Name = "Close"
-    closeButton.AnchorPoint = Vector2.new(1, 0)
-    closeButton.Position = UDim2.new(1, -12, 0, 12)
-    closeButton.Size = UDim2.fromOffset(34, 34)
-    closeButton.BackgroundColor3 = palette.surface
-    closeButton.BorderSizePixel = 0
-    closeButton.Text = "×"
-    closeButton.TextColor3 = palette.text
-    closeButton.TextSize = 22
-    closeButton.Font = Enum.Font.GothamBold
-    closeButton.Parent = card
-    local closeCorner = Instance.new("UICorner")
-    closeCorner.CornerRadius = UDim.new(1, 0)
-    closeCorner.Parent = closeButton
 
     local finished = false
     local unlocked = false
@@ -2800,12 +2785,6 @@ local function emotesDarkWaitForKey()
         for _, twinkle in ipairs(sparkleTweens) do pcall(function() twinkle:Cancel() end) end
         if gui.Parent then gui:Destroy() end
     end
-
-    closeButton.Activated:Connect(function()
-        if checking then return end
-        unlocked = false
-        finished = true
-    end)
 
     getKeyButton.Activated:Connect(function()
         local copied = false
