@@ -2287,8 +2287,8 @@ end
 emotesDarkStartTargetDuplicateNotificationWatcher();
 
 -- Emote Dark key system (Emote-dark-2 only)
-local EMOTES_DARK_KEY_SITE = "https://emote-dark-keys.mateus-emote-dark.workers.dev/"
-local EMOTES_DARK_KEY_API = "https://emote-dark-keys.mateus-emote-dark.workers.dev/api/validate"
+local EMOTES_DARK_KEY_SITE = "https://emote-dark-keys.mateus-emote-dark-keys.workers.dev/"
+local EMOTES_DARK_KEY_API = "https://emote-dark-keys.mateus-emote-dark-keys.workers.dev/api/validate"
 local EMOTES_DARK_KEY_OWNER = "Herobrineadmin2002"
 local EMOTES_DARK_KEY_PATH = "dark/EmoteKey.json"
 
