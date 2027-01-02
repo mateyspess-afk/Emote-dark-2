@@ -2499,6 +2499,21 @@ local function emotesDarkWaitForKey()
         table.insert(fitConnections, workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitCard))
     end
 
+
+    -- Script preview image (published decal).
+    local preview = Instance.new("ImageLabel")
+    preview.Name = "ScriptPreview"
+    preview.Position = UDim2.fromOffset(16, 8)
+    preview.Size = UDim2.fromOffset(328, 88)
+    preview.BackgroundTransparency = 1
+    preview.Image = "rbxthumb://type=Asset&id=99480543387488&w=420&h=420"
+    preview.ScaleType = Enum.ScaleType.Crop
+    preview.ZIndex = 1
+    local previewCorner = Instance.new("UICorner")
+    previewCorner.CornerRadius = UDim.new(0, 12)
+    previewCorner.Parent = preview
+    preview.Parent = card
+
     local function makeLabel(name, value, position, size, fontSize, color, bold)
         local label = Instance.new("TextLabel")
         label.Name = name
